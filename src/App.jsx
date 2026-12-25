@@ -159,62 +159,17 @@ function updateMetaFromData(data) {
   }
 }
 
-// Initialize the logo belt so scrolling is seamless and circular
-function initLogoBelt() {
-  let attempts = 0;
-  const maxAttempts = 12;
-
-  const findAndMeasure = () => {
-    attempts += 1;
-    const track = document.querySelector('.logo-track');
-    if (!track) {
-      if (attempts < maxAttempts) {
-        setTimeout(findAndMeasure, 120);
-      }
-      return;
-    }
-
-    const measureAndSet = () => {
-      // Wait for images to settle (ImageWithSkeleton uses opacity transition)
-      const imgs = Array.from(track.querySelectorAll('img'));
-      const whenLoaded = imgs.map(img => (img.complete ? Promise.resolve() : new Promise(r => { img.onload = img.onerror = r; })));
-      Promise.all(whenLoaded).then(() => {
-        // Force a layout read
-        const total = track.scrollWidth;
-        // If the track wasn't duplicated correctly, guard against zero
-        if (!total || total < 10) {
-          if (attempts < maxAttempts) {
-            setTimeout(findAndMeasure, 120);
-          }
-          return;
-        }
-        const half = Math.round(total / 2);
-        track.style.setProperty('--scroll-distance', `${half}px`);
-
-        // Compute a duration proportional to distance so speed feels consistent across widths
-        const duration = Math.max(12, Math.round(half / 60)); // seconds, min 12s
-        track.style.setProperty('--scroll-duration', `${duration}s`);
-      }).catch(() => {/* ignore */});
-    };
-
-    measureAndSet();
-
-    // Recompute on resize (debounced)
-    let t = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(t);
-      t = setTimeout(measureAndSet, 180);
-    });
-  };
-
-  findAndMeasure();
-}
-
 // ============================================
 // REUSABLE COMPONENTS
 // ============================================
 
-// ImageWithSkeleton Component - shows skeleton while loading
+// Image with a legible fallback.
+//
+// The page ships prerendered, so images must be visible from the HTML alone. This
+// used to render every <img> at opacity:0 behind a shimmering skeleton and only
+// reveal it once React had hydrated and seen the load event - which meant that on
+// a slow connection (or if the bundle failed) no image on the page ever appeared.
+// Now the <img> is plain markup; React only steps in if it fails to load.
 function ImageWithSkeleton({
   src,
   alt,
@@ -225,24 +180,15 @@ function ImageWithSkeleton({
   decoding = 'async',
   ...rest
 }) {
-  const [imageLoaded, setImageLoaded] = React.useState(false);
   const [imageError, setImageError] = React.useState(false);
   const imgRef = React.useRef(null);
 
-  // The page ships prerendered, so an image can finish loading before React
-  // hydrates - in which case onLoad never fires and it would stay at opacity 0.
-  // Reconcile against the real DOM state once on mount.
+  // An image can fail before React hydrates, in which case onError never fires.
   React.useEffect(() => {
     const img = imgRef.current;
-    if (!img) return;
-    if (img.complete) {
-      if (img.naturalWidth === 0) setImageError(true);
-      else setImageLoaded(true);
-    }
+    if (img && img.complete && img.naturalWidth === 0) setImageError(true);
   }, []);
 
-  // A failed image used to stay at opacity:0 with the skeleton removed, leaving a
-  // silent blank box. Fall back to the alt text so the failure is legible instead.
   if (imageError) {
     return (
       <div
@@ -268,37 +214,18 @@ function ImageWithSkeleton({
   }
 
   return (
-    <div style={{ position: 'relative', ...style }} {...rest}>
-      {!imageLoaded && (
-        <div
-          className="skeleton"
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            ...style
-          }}
-        />
-      )}
-      <img
-        ref={imgRef}
-        src={src}
-        alt={alt}
-        loading={loading}
-        fetchpriority={fetchPriority}
-        decoding={decoding}
-        className={className}
-        style={{
-          ...style,
-          opacity: imageLoaded ? 1 : 0,
-          transition: 'opacity 0.3s ease-in-out'
-        }}
-        onLoad={() => setImageLoaded(true)}
-        onError={() => setImageError(true)}
-      />
-    </div>
+    <img
+      ref={imgRef}
+      src={src}
+      alt={alt}
+      loading={loading}
+      fetchpriority={fetchPriority}
+      decoding={decoding}
+      className={className}
+      style={style}
+      onError={() => setImageError(true)}
+      {...rest}
+    />
   );
 }
 
@@ -307,7 +234,7 @@ function SectionHeader({ title, highlight, subtitle, centered = true }) {
   return (
     <div style={{ 
       textAlign: centered ? 'center' : 'left', 
-      marginBottom: '4rem'
+      marginBottom: 'clamp(2rem, 6vw, 4rem)'
     }}>
       <h2 className="section-title section-sticky" style={{ 
         fontSize: 'clamp(2rem, 4vw, 3rem)', 
@@ -405,40 +332,12 @@ function IconBadge({ icon, label, iconMap }) {
   );
 }
 
-// FadeInItem Component - for fade-in from bottom animation
+// FadeInItem - marks its children for the scroll reveal.
+// Content is visible by default; the single observer in PortfolioApp hides and
+// then reveals only what is still below the fold once JS is running.
 function FadeInItem({ children, delay = 0 }) {
-  const [isVisible, setIsVisible] = React.useState(false);
-  const itemRef = React.useRef(null);
-
-  React.useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    if (itemRef.current) {
-      observer.observe(itemRef.current);
-    }
-
-    return () => {
-      if (itemRef.current) {
-        observer.unobserve(itemRef.current);
-      }
-    };
-  }, []);
-
   return (
-    <div
-      ref={itemRef}
-      className={`fade-in-bottom ${isVisible ? 'is-visible' : ''}`}
-      style={{ animationDelay: `${delay}s` }}
-    >
+    <div className="fade-in-bottom" style={{ transitionDelay: `${delay}s` }}>
       {children}
     </div>
   );
@@ -476,53 +375,23 @@ function Card({ children, hoverable = true, animated = true, onClick }) {
 // TimelineItem Component
 function TimelineItem({ job, index, darkMode }) {
   const isLeft = index % 2 === 0;
-    const [isVisible, setIsVisible] = React.useState(false);
-  const [showDescription, setShowDescription] = React.useState(false); // retained for backward compat
   const [lockedOpen, setLockedOpen] = React.useState(false);
   const [isHovering, setIsHovering] = React.useState(false);
-  const expanded = lockedOpen || isHovering || showDescription;
-  const itemRef = React.useRef(null);
+  const expanded = lockedOpen || isHovering;
 
   // The alternating desktop layout is expressed here; the `@media (max-width: 767px)`
   // rules in styles.css override justify-content, width and the arrow with !important,
   // so mobile needs no JS. This keeps the markup identical on server and client.
-
-  React.useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-
-    if (itemRef.current) {
-      observer.observe(itemRef.current);
-    }
-
-    return () => {
-      if (itemRef.current) {
-        observer.unobserve(itemRef.current);
-      }
-    };
-  }, []);
+  // The entrance slide is CSS too (.timeline-item-wrapper.reveal-pending), driven by
+  // the shared observer in PortfolioApp - the card is visible without JS.
 
   return (
     <div 
-      ref={itemRef}
-      className="timeline-item-wrapper"
+      className={`timeline-item-wrapper ${isLeft ? 'from-left' : 'from-right'}`}
       style={{ 
         display: 'flex',
         justifyContent: isLeft ? 'flex-start' : 'flex-end',
-        marginBottom: '3rem',
-        position: 'relative',
-        opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'translateX(0)' : (isLeft ? 'translateX(-50px)' : 'translateX(50px)'),
-        transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-        transitionDelay: `${index * 0.1}s`
+        position: 'relative'
       }}
     >
       {/* Timeline dot */}
@@ -545,11 +414,13 @@ function TimelineItem({ job, index, darkMode }) {
         }} />
 
 
+        <div className="timeline-year" aria-hidden="true">{(job.startDate || '').split(' ').pop()}</div>
+
         <Card animated={true}>
           <div 
             className={`interactive-card ${expanded ? 'timeline-item-expanded' : ''}`} 
             style={{ 
-              padding: '2rem', 
+              padding: 'clamp(1.15rem, 4vw, 2rem)', 
               borderRadius: '16px',
               cursor: 'pointer',
               transition: 'all 0.3s'
@@ -562,17 +433,9 @@ function TimelineItem({ job, index, darkMode }) {
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}
           >
-            <div className="timeline-year" aria-hidden="true">{(job.startDate || '').split(' ').pop()}</div>
-            <div style={{
-              display: 'flex',
-              gap: '1.5rem',
-              alignItems: 'flex-start',
-              marginBottom: '1rem'
-            }}>
+            <div className="timeline-card-head">
               {job.logo && (
-                <div style={{
-                  width: '80px',
-                  height: '80px',
+                <div className="timeline-logo" style={{
                   borderRadius: '12px',
                   background: 'var(--accent-light)',
                   padding: '8px',
@@ -593,9 +456,9 @@ function TimelineItem({ job, index, darkMode }) {
                   />
                 </div>
               )}
-              <div style={{ flex: 1 }}>
+              <div className="timeline-card-text">
                 <h3 style={{ 
-                  fontSize: '1.3rem', 
+                  fontSize: 'clamp(1.1rem, 4.2vw, 1.3rem)', 
                   marginBottom: '0.5rem',
                   color: 'var(--text-primary)',
                   fontWeight: 700
@@ -957,7 +820,6 @@ function PortfolioApp() {
   useEffect(() => {
     window.portfolioData = data;
     try { updateMetaFromData(data); } catch (e) { console.warn('updateMetaFromData failed', e); }
-    try { initLogoBelt(); } catch (e) { console.warn('initLogoBelt failed', e); }
   }, [data]);
 
   // Track page view on load
@@ -1001,35 +863,53 @@ function PortfolioApp() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Scroll animations observer
+  // Scroll reveal, as progressive enhancement.
+  //
+  // Everything is visible in the prerendered HTML. Once JS is running, only the
+  // elements still BELOW the viewport are hidden (.reveal-pending) and then faded
+  // in as they scroll into view. Nothing on screen ever depends on this code, so
+  // a slow or failed bundle can no longer leave the page blank.
   useEffect(() => {
-    if (!data) return;
+    if (!data || typeof IntersectionObserver === 'undefined') return;
 
-    const elements = document.querySelectorAll('.fade-on-scroll');
+    const elements = document.querySelectorAll('.fade-on-scroll, .fade-in-bottom, .timeline-item-wrapper');
     if (!elements.length) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fold = window.innerHeight;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
 
-            // Track section views
-            const sectionId = entry.target.closest('section')?.id;
-            if (sectionId) {
-              Analytics.trackSectionView(sectionId);
-            }
-
-            observer.unobserve(entry.target);
+          if (el.classList.contains('reveal-pending')) {
+            el.classList.remove('reveal-pending');
+            el.classList.add('is-visible');
           }
+
+          // Track section views (unchanged: one event per revealed card)
+          if (el.classList.contains('fade-on-scroll')) {
+            const sectionId = el.closest('section')?.id;
+            if (sectionId) Analytics.trackSectionView(sectionId);
+          }
+
+          observer.unobserve(el);
         });
       },
-      { threshold: 0.15, rootMargin: '0px 0px -50px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
     );
 
-    elements.forEach((el) => observer.observe(el));
+    elements.forEach((el) => {
+      if (!reduceMotion && el.getBoundingClientRect().top > fold) el.classList.add('reveal-pending');
+      observer.observe(el);
+    });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      elements.forEach((el) => el.classList.remove('reveal-pending'));
+    };
   }, [data]);
 
   // Set CSS variable for nav height so sticky section titles can offset correctly
@@ -1269,7 +1149,7 @@ function Navigation({ data, darkMode, toggleDarkMode }) {
       zIndex: 1000,
       background: scrolled ? (darkMode ? 'rgba(26, 26, 26, 0.9)' : 'rgba(255, 255, 255, 0.9)') : 'transparent',
       backdropFilter: scrolled ? 'blur(10px)' : 'none',
-      padding: '1rem 2rem',
+      padding: '1rem clamp(1rem, 4vw, 2rem)',
       transition: 'all 0.3s ease',
       borderBottom: scrolled ? `1px solid var(--border-color)` : 'none'
     }}>
@@ -1279,15 +1159,15 @@ function Navigation({ data, darkMode, toggleDarkMode }) {
         display: 'flex', 
         justifyContent: 'space-between', 
         alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '1rem'
+        gap: 'clamp(0.5rem, 2vw, 1rem)'
       }}>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 'clamp(0.5rem, 2vw, 1rem)', alignItems: 'center', minWidth: 0 }}>
           <h2 style={{ 
             color: scrolled ? 'var(--text-primary)' : 'white', 
             margin: 0, 
-            fontSize: '1.5rem',
+            fontSize: 'clamp(1.15rem, 5vw, 1.5rem)',
             fontWeight: 700,
+            whiteSpace: 'nowrap',
             transition: 'color 0.3s'
           }}>
             {data.personal?.name || 'Portfolio'}
@@ -1303,7 +1183,10 @@ function Navigation({ data, darkMode, toggleDarkMode }) {
               color: scrolled ? 'var(--text-primary)' : 'white',
               cursor: 'pointer',
               padding: '0.5rem 1rem',
-              borderRadius: '20px',
+              minWidth: '44px',
+              minHeight: '44px',
+              justifyContent: 'center',
+              borderRadius: '22px',
               fontSize: '1rem',
               transition: 'all 0.3s',
               display: 'flex',
@@ -1408,12 +1291,6 @@ function Navigation({ data, darkMode, toggleDarkMode }) {
 // HERO SECTION
 // ============================================
 function HeroSection({ personal, data, social }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    setVisible(true);
-  }, []);
-
   const getIconForLink = (name) => {
     const nameLower = name.toLowerCase();
     if (nameLower.includes('linkedin')) return 'linkedin';
@@ -1425,12 +1302,10 @@ function HeroSection({ personal, data, social }) {
 
   return (
     <section className="animated-hero-bg" style={{
-      minHeight: '100vh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       color: 'white',
-      padding: '2rem',
       textAlign: 'center',
       position: 'relative',
       overflow: 'hidden'
@@ -1457,19 +1332,22 @@ function HeroSection({ personal, data, social }) {
         animation: 'float 8s ease-in-out infinite'
       }} />
 
-      <div style={{ 
+      {/* width:100% + min-width:0 matter: without them this flex item grew to
+          its max-width (the logo marquee has a very wide intrinsic size), so on
+          any screen narrower than 900px the headline was laid out 900px wide and
+          clipped on both sides. The entrance animation is CSS (.hero-content),
+          so the hero paints from the HTML without waiting for JS. */}
+      <div className="hero-content" style={{ 
+        width: '100%',
         maxWidth: '900px', 
+        minWidth: 0,
         position: 'relative', 
-        zIndex: 1,
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0)' : 'translateY(30px)',
-        transition: 'all 1s ease-out'
+        zIndex: 1
       }}>
         {/* Headshot */}
         {personal?.image && (
           <div style={{
             marginBottom: '2rem',
-            animation: 'fadeInUp 1s ease-out',
             display: 'flex',
             justifyContent: 'center'
           }}>
@@ -1480,9 +1358,11 @@ function HeroSection({ personal, data, social }) {
               loading="eager"
               fetchPriority="high"
               decoding="sync"
+              width="180"
+              height="180"
               style={{
-                width: '180px',
-                height: '180px',
+                width: 'clamp(132px, 38vw, 180px)',
+                height: 'clamp(132px, 38vw, 180px)',
                 borderRadius: '50%',
                 objectFit: 'cover',
                 border: '5px solid rgba(74, 144, 226, 0.3)',
@@ -1556,13 +1436,7 @@ function HeroSection({ personal, data, social }) {
           );
         })()}
 
-        <div style={{ 
-          display: 'flex', 
-          gap: '1rem', 
-          justifyContent: 'center', 
-          flexWrap: 'wrap', 
-          marginBottom: '3rem' 
-        }}>
+        <div className="hero-socials">
           {social?.map((link, index) => {
             const isGitHub = link.name.toLowerCase().includes('github');
             return (
@@ -1723,11 +1597,11 @@ function AboutSection({ data, highlights, darkMode }) {
 
   return (
     <section id="about" className="section-bg-mesh" style={{ 
-      padding: '8rem 2rem', 
+      padding: 'clamp(4rem, 10vw, 8rem) clamp(1rem, 4vw, 2rem)', 
       background: 'var(--bg-secondary)'
     }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: 'clamp(2rem, 6vw, 4rem)' }}>
           <h2 style={{ 
             fontSize: 'clamp(2rem, 4vw, 3rem)', 
             marginBottom: '1rem',
@@ -1752,15 +1626,14 @@ function AboutSection({ data, highlights, darkMode }) {
         </div>
         <div style={{ 
           display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', 
           gap: '2rem' 
         }}>
           {highlights?.map((highlight, index) => (
             <FadeInItem key={index} delay={index * 0.1}>
               <div style={{
-                padding: '2.5rem',
+                padding: 'clamp(1.5rem, 5vw, 2.5rem)',
                 background: 'rgba(255, 255, 255, 0.05)',
-                backdropFilter: 'blur(10px)',
                 borderRadius: '20px',
                 textAlign: 'center',
                 transition: 'all 0.3s',
@@ -1831,7 +1704,7 @@ function SkillsSection({ skills, darkMode }) {
 
   return (
     <section id="skills" style={{ 
-      padding: '8rem 2rem', 
+      padding: 'clamp(4rem, 10vw, 8rem) clamp(1rem, 4vw, 2rem)', 
       background: 'var(--bg-secondary)',
       color: 'var(--text-primary)'
     }}>
@@ -1840,7 +1713,7 @@ function SkillsSection({ skills, darkMode }) {
         {/* Non-Technical Skills */}
         {skills.nontechnical && skills.nontechnical.length > 0 && (
           <>
-            <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <div style={{ textAlign: 'center', marginBottom: 'clamp(2rem, 6vw, 4rem)' }}>
               <h2 style={{ 
                 fontSize: 'clamp(2rem, 4vw, 3rem)', 
                 marginBottom: '1rem',
@@ -1858,7 +1731,7 @@ function SkillsSection({ skills, darkMode }) {
                 Core competencies in product management and team leadership
               </p>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem', marginBottom: '6rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2rem', marginBottom: '6rem' }}>
               {skills.nontechnical.map((category, idx) => {
                 let items = [];
                 if (Array.isArray(category.items)) {
@@ -1869,7 +1742,7 @@ function SkillsSection({ skills, darkMode }) {
 
                 return (
                   <div key={idx} style={{
-                    padding: '2rem',
+                    padding: 'clamp(1.25rem, 4vw, 2rem)',
                     background: 'var(--bg-primary)',
                     borderRadius: '16px',
                     boxShadow: '0 4px 20px var(--card-shadow)',
@@ -1952,7 +1825,7 @@ function SkillsSection({ skills, darkMode }) {
         {/* Technical Skills */}
         {skills.technical && skills.technical.length > 0 && (
           <>
-            <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <div style={{ textAlign: 'center', marginBottom: 'clamp(2rem, 6vw, 4rem)' }}>
               <h2 style={{ 
                 fontSize: 'clamp(2rem, 4vw, 3rem)', 
                 marginBottom: '1rem',
@@ -1970,7 +1843,7 @@ function SkillsSection({ skills, darkMode }) {
                 Technologies and tools I work with
               </p>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2rem' }}>
               {skills.technical.map((category, idx) => {
                 let items = [];
                 if (Array.isArray(category.items)) {
@@ -1981,7 +1854,7 @@ function SkillsSection({ skills, darkMode }) {
 
                 return (
                   <div key={idx} style={{
-                    padding: '2rem',
+                    padding: 'clamp(1.25rem, 4vw, 2rem)',
                     background: 'var(--bg-primary)',
                     borderRadius: '16px',
                     boxShadow: '0 4px 20px var(--card-shadow)',
@@ -2071,7 +1944,7 @@ function SkillsSection({ skills, darkMode }) {
 function ExperienceSection({ experience, darkMode }) {
   return (
     <section id="experience" className="section-bg-mesh" style={{ 
-      padding: '8rem 2rem', 
+      padding: 'clamp(4rem, 10vw, 8rem) clamp(1rem, 4vw, 2rem)', 
       background: 'var(--bg-primary)',
       position: 'relative'
     }}>
@@ -2104,9 +1977,8 @@ function DegreeCard({ degree, index, darkMode }) {
             <FadeInItem delay={index * 0.1}>
               <div 
                 style={{
-                  padding: '2rem',
+                  padding: 'clamp(1.25rem, 4vw, 2rem)',
                   background: 'rgba(255, 255, 255, 0.05)',
-                  backdropFilter: 'blur(10px)',
                   borderRadius: '12px',
                   cursor: 'pointer',
                   transition: 'all 0.3s ease',
@@ -2215,9 +2087,8 @@ function CertificationCard({ cert, index, darkMode }) {
             <FadeInItem delay={index * 0.1}>
               <div 
                 style={{
-                  padding: '1.5rem',
+                  padding: 'clamp(1.1rem, 4vw, 1.5rem)',
                   background: 'rgba(255, 255, 255, 0.05)',
-                  backdropFilter: 'blur(10px)',
                   borderRadius: '8px',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                   display: 'flex',
@@ -2313,8 +2184,7 @@ function TestimonialCard({ testimonial, index, darkMode }) {
               <div
                 style={{
                   background: 'rgba(255, 255, 255, 0.05)',
-                  backdropFilter: 'blur(10px)',
-                  padding: '2rem',
+                  padding: 'clamp(1.25rem, 4vw, 2rem)',
                   borderRadius: '16px',
                   boxShadow: '0 8px 30px rgba(44, 82, 130, 0.12)',
                   position: 'relative',
@@ -2359,7 +2229,7 @@ function TestimonialCard({ testimonial, index, darkMode }) {
               </p>
 
               {/* Person Info */}
-              <div style={{
+              <div className="hover-reveal" style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '1rem',
@@ -2385,7 +2255,7 @@ function TestimonialCard({ testimonial, index, darkMode }) {
                     }}
                   />
                 )}
-                <div style={{
+                <div className="hover-reveal" style={{
                   animation: showDetails ? 'fadeInScale 0.4s ease 0.1s forwards' : 'none',
                   opacity: showDetails ? 1 : 0
                 }}>
@@ -2476,7 +2346,7 @@ function ProjectCard({ project, index, darkMode }) {
                   <span>{project.title}</span>
                 </div>
               )}
-              <div style={{ padding: '2rem' }}>
+              <div style={{ padding: 'clamp(1.25rem, 4vw, 2rem)' }}>
                 <h3 style={{ 
                   fontSize: '1.4rem', 
                   marginBottom: '1rem',
@@ -2564,7 +2434,7 @@ function ProjectCard({ project, index, darkMode }) {
 function EducationSection({ education, darkMode }) {
   return (
     <section id="education" style={{ 
-      padding: '8rem 2rem', 
+      padding: 'clamp(4rem, 10vw, 8rem) clamp(1rem, 4vw, 2rem)', 
       background: 'var(--bg-secondary)' 
     }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
@@ -2584,7 +2454,7 @@ function EducationSection({ education, darkMode }) {
 
         {/* Certifications */}
         <h3 style={{ fontSize: '2rem', marginBottom: '2rem', color: getColor('accentDarkBlue', darkMode) }}>Certifications</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '1.5rem' }}>
           {education?.certifications?.map((cert, index) => (
             <CertificationCard key={cert.id || index} cert={cert} index={index} darkMode={darkMode} />
           ))}
@@ -2600,11 +2470,11 @@ function EducationSection({ education, darkMode }) {
 function TestimonialsSection({ testimonials, darkMode }) {
   return (
     <section id="testimonials" style={{ 
-      padding: '6rem 2rem',
+      padding: 'clamp(3.5rem, 8vw, 6rem) clamp(1rem, 4vw, 2rem)',
       background: 'var(--bg-primary)'
     }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: 'clamp(2rem, 6vw, 4rem)' }}>
           <h2 style={{ 
             fontSize: 'clamp(2rem, 4vw, 2.5rem)', 
             marginBottom: '1rem',
@@ -2630,7 +2500,7 @@ function TestimonialsSection({ testimonials, darkMode }) {
 
         <div style={{ 
           display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 350px), 1fr))', 
           gap: '2rem'
         }}>
           {testimonials?.map((testimonial, index) => (
@@ -2668,9 +2538,9 @@ function PerspectivesSection() {
   ];
 
   return (
-    <section id="perspectives" style={{ padding: '8rem 2rem', background: 'white' }}>
+    <section id="perspectives" style={{ padding: 'clamp(4rem, 10vw, 8rem) clamp(1rem, 4vw, 2rem)', background: 'white' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: 'clamp(2rem, 6vw, 4rem)' }}>
           <h2 style={{ 
             fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', 
             fontWeight: 800, 
@@ -2688,7 +2558,7 @@ function PerspectivesSection() {
         </div>
         <div style={{ 
           display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', 
           gap: '2.5rem' 
         }}>
           {insights.map((insight, index) => (
@@ -2777,7 +2647,7 @@ function PerspectivesSection() {
 function ProjectsSection({ projects, darkMode }) {
   return (
     <section id="projects" className="section-bg-mesh alt" style={{ 
-      padding: '8rem 2rem', 
+      padding: 'clamp(4rem, 10vw, 8rem) clamp(1rem, 4vw, 2rem)', 
       background: 'var(--bg-secondary)'
     }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
@@ -2786,7 +2656,7 @@ function ProjectsSection({ projects, darkMode }) {
           highlight="Publications"
           subtitle="Most recent works"
         />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2.5rem' }}>
           {projects?.map((project, index) => (
             <ProjectCard key={project.id || index} project={project} index={index} darkMode={darkMode} />
           ))}
@@ -2802,7 +2672,7 @@ function ProjectsSection({ projects, darkMode }) {
 function ContactSection({ personal, social }) {
   return (
     <section id="contact" className="section-bg-mesh alt" style={{ 
-      padding: '8rem 2rem', 
+      padding: 'clamp(4rem, 10vw, 8rem) clamp(1rem, 4vw, 2rem)', 
       background: 'linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)',
       color: 'white',
       position: 'relative',
@@ -2863,7 +2733,7 @@ function ContactSection({ personal, social }) {
             onClick={() => Analytics.trackClick('Email Me', 'contact-button')}
             className="btn-ripple"
             style={{
-              padding: '1rem 2.5rem',
+              padding: '1rem clamp(1.5rem, 6vw, 2.5rem)',
               background: 'linear-gradient(135deg, #4a90e2, #9b59b6)',
               color: 'white',
               textDecoration: 'none',
@@ -2895,7 +2765,7 @@ function ContactSection({ personal, social }) {
             onClick={() => Analytics.trackExternalLink(personal?.calendly, 'Schedule a Chat')}
             className="btn-ripple"
             style={{
-              padding: '1rem 2.5rem',
+              padding: '1rem clamp(1.5rem, 6vw, 2.5rem)',
               background: 'rgba(255,255,255,0.1)',
               color: 'white',
               textDecoration: 'none',
@@ -2904,7 +2774,6 @@ function ContactSection({ personal, social }) {
               fontSize: '1.1rem',
               transition: 'all 0.3s',
               border: '2px solid rgba(255,255,255,0.2)',
-              backdropFilter: 'blur(10px)',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.5rem'
@@ -2928,7 +2797,7 @@ function ContactSection({ personal, social }) {
             onClick={() => Analytics.trackExternalLink(social?.find(s => s.name === 'LinkedIn')?.url || 'https://www.linkedin.com/in/ayush-ghosh/', 'LinkedIn')}
             className="btn-ripple"
             style={{
-              padding: '1rem 2.5rem',
+              padding: '1rem clamp(1.5rem, 6vw, 2.5rem)',
               background: 'rgba(255,255,255,0.1)',
               color: 'white',
               textDecoration: 'none',
@@ -2937,7 +2806,6 @@ function ContactSection({ personal, social }) {
               fontSize: '1.1rem',
               transition: 'all 0.3s',
               border: '2px solid rgba(255,255,255,0.2)',
-              backdropFilter: 'blur(10px)',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.5rem'

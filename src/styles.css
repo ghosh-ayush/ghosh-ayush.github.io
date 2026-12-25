@@ -189,25 +189,24 @@ html::-webkit-scrollbar {
   animation: fadeInRight 0.8s ease-out forwards;
 }
 
-/* Scroll fade-in */
-.fade-on-scroll {
+/* Scroll reveal - progressive enhancement.
+   Content is visible by default. Once JS is running, the observer in
+   PortfolioApp adds .reveal-pending ONLY to elements still below the fold and
+   removes it as they scroll in. No JS (or a slow bundle) = fully visible page. */
+.fade-on-scroll,
+.fade-in-bottom,
+.timeline-item-wrapper {
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal-pending {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
-  will-change: opacity, transform;
+  transform: translateY(24px);
 }
 
-.fade-on-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fade-on-scroll {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+@media (min-width: 768px) {
+  .timeline-item-wrapper.reveal-pending.from-left  { transform: translateX(-40px); }
+  .timeline-item-wrapper.reveal-pending.from-right { transform: translateX(40px); }
 }
 
 /* Card shadows */
@@ -234,8 +233,8 @@ html::-webkit-scrollbar {
   background: rgba(255, 255, 255, 0.04);
   border-radius: 16px;
   border: 1px solid rgba(255,255,255,0.06);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  /* No backdrop-filter: these cards sit on flat section backgrounds, where a
+     blur is visually a no-op but forces an extra GPU pass per card on scroll. */
   box-shadow: 0 6px 24px var(--card-shadow);
   transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
@@ -332,6 +331,7 @@ html.dark-mode-preload body .sticky-nav {
   width: 320px;
   max-width: 85%;
   height: 100vh;
+  height: 100dvh;
   background: var(--bg-primary);
   box-shadow: -12px 0 30px rgba(0,0,0,0.12);
   transform: translateX(110%);
@@ -377,7 +377,7 @@ html.dark-mode-preload body .sticky-nav {
 .desktop-nav-links { display: flex; gap: 2rem; align-items: center; }
 
 /* Wrapper for nav actions (desktop links + hamburger) */
-.nav-actions { display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; }
+.nav-actions { display: flex; gap: clamp(0.5rem, 2vw, 2rem); flex-wrap: nowrap; align-items: center; flex-shrink: 0; }
 
 /* Sticky section titles that remain visible under the nav */
 .section-sticky {
@@ -392,22 +392,25 @@ html.dark-mode-preload body .sticky-nav {
 body.dark-mode .section-sticky,
 html.dark-mode-preload body .section-sticky { background: transparent; }
 
-/* Logo belt: slow rolling horizontal marquee of affiliations (experience + degrees) */
+/* Logo belt: slow rolling horizontal marquee of affiliations (experience + degrees).
+   The track holds the logo list twice. Shifting it left by exactly half its
+   width plus half a gap lands copy 2 where copy 1 started, so the loop is
+   seamless with no JS measuring, no resize listener and no work before paint. */
 .logo-belt {
+  --belt-gap: 2.5rem;
   overflow: hidden;
-  margin-top: 1.25rem;
+  margin: 1.25rem 0 0.5rem;
   padding: 0.5rem 0;
 }
 
 .logo-track {
   display: flex;
-  gap: 2.5rem;
+  width: max-content;
+  gap: var(--belt-gap);
   align-items: center;
   white-space: nowrap;
   will-change: transform;
-  --scroll-duration: 28s;
-  --scroll-distance: 0px;
-  animation: scroll-left var(--scroll-duration) linear infinite;
+  animation: scroll-left 40s linear infinite;
 }
 
 .logo-belt:hover .logo-track { animation-play-state: paused; }
@@ -437,8 +440,6 @@ html.dark-mode-preload body .section-sticky { background: transparent; }
   padding: 8px 12px;
   border-radius: 999px;
   background: rgba(255,255,255,0.06);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   border: 1px solid rgba(255,255,255,0.06);
   box-shadow: 0 6px 14px rgba(0,0,0,0.08);
   transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s;
@@ -460,13 +461,14 @@ html.dark-mode-preload body .logo-pill {
 .logo-item:hover img { transform: translateY(-4px) scale(1.03); filter: grayscale(0) saturate(1.05); }
 
 @keyframes scroll-left {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(calc(var(--scroll-distance) * -1)); }
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-50% - var(--belt-gap) / 2)); }
 }
 
 @media (max-width: 767px) {
+  .logo-belt { --belt-gap: 1.25rem; }
   .logo-item img { max-height: 36px; max-width: 110px; }
-  .logo-track { gap: 1.25rem; animation-duration: 20s; }
+  .logo-track { animation-duration: 30s; }
 }
 
 @media (min-width: 768px) {
@@ -546,11 +548,34 @@ html.dark-mode-preload body .logo-pill {
   box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
 }
 
+.timeline-item-wrapper { margin-bottom: 3rem; }
+
+/* Card header: logo beside the text when there is room, above it when there is
+   not. The text column used to be squeezed to ~95px on phones (one or two
+   words per line); now it wraps under the logo instead of shrinking. */
+.timeline-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.85rem, 3vw, 1.5rem);
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.timeline-logo {
+  width: clamp(56px, 16vw, 80px);
+  height: clamp(56px, 16vw, 80px);
+}
+
+.timeline-card-text {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+
 @media (max-width: 767px) {
   .timeline-center-line { display: none; }
-  .timeline-dot { left: 16px; transform: none; }
-  .timeline-item-wrapper { justify-content: center !important; }
-  .timeline-content { width: 100% !important; padding-left: 48px; }
+  .timeline-dot { left: 0; top: 1.6rem; width: 16px; height: 16px; border-width: 3px; transform: none; }
+  .timeline-item-wrapper { justify-content: center !important; margin-bottom: 2.25rem; }
+  .timeline-content { width: 100% !important; padding-left: 28px; }
   .timeline-arrow { display: none !important; }
 }
 
@@ -623,18 +648,6 @@ html.dark-mode-preload body .logo-pill {
 .stagger-item:nth-child(4) { animation-delay: 0.4s; }
 .stagger-item:nth-child(5) { animation-delay: 0.5s; }
 .stagger-item:nth-child(6) { animation-delay: 0.6s; }
-
-/* 7. Loading Skeleton */
-@keyframes skeleton-loading {
-  0% { background-position: -200px 0; }
-  100% { background-position: calc(200px + 100%) 0; }
-}
-
-.skeleton {
-  background: linear-gradient(90deg, var(--bg-tertiary) 0px, var(--bg-secondary) 40px, var(--bg-tertiary) 80px);
-  background-size: 200px 100%;
-  animation: skeleton-loading 1.4s ease-in-out infinite;
-}
 
 /* 8. Scroll Progress Indicator */
 .scroll-progress {
@@ -746,15 +759,6 @@ html.dark-mode-preload body .logo-pill {
   }
 }
 
-.fade-in-bottom {
-  opacity: 0;
-  transform: translateY(30px);
-}
-
-.fade-in-bottom.is-visible {
-  animation: fadeInUp 0.6s ease-out forwards;
-}
-
 /* 11. Smooth Gradient Shift */
 @keyframes gradient-shift {
   0% { background-position: 0% 50%; }
@@ -767,23 +771,17 @@ html.dark-mode-preload body .logo-pill {
   animation: gradient-shift 3s ease infinite;
 }
 
-/* 12. Shimmer Loading Animation */
-@keyframes shimmer {
-  0% {
-    background-position: -1000px 0;
-  }
-  100% {
-    background-position: 1000px 0;
-  }
-
-}
-
 /* Section background mesh / subtle animated patterns */
   .section-bg-mesh {
     position: relative;
     overflow: hidden;
 }
 
+  /* Static on purpose. This used to be a 140%-sized layer with filter:blur(30px)
+     drifting on an infinite animation. On the tall mobile sections that is a
+     very large blurred texture re-composited every frame - it was the single
+     biggest source of scroll jank, for a 3-6% opacity tint nobody can see move.
+     Wider gradient stops give the same soft look for free. */
   .section-bg-mesh::before {
     content: '';
     position: absolute;
@@ -791,26 +789,17 @@ html.dark-mode-preload body .logo-pill {
     left: -10%;
     width: 140%;
     height: 140%;
-    background: radial-gradient(circle at 20% 30%, rgba(74,144,226,0.06), transparent 8%),
-                radial-gradient(circle at 80% 70%, rgba(155,89,182,0.05), transparent 12%),
-                radial-gradient(circle at 50% 50%, rgba(44,82,130,0.03), transparent 20%);
-    transform: translate3d(0,0,0);
-    filter: blur(30px);
+    background: radial-gradient(circle at 20% 30%, rgba(74,144,226,0.06), transparent 11%),
+                radial-gradient(circle at 80% 70%, rgba(155,89,182,0.05), transparent 15%),
+                radial-gradient(circle at 50% 50%, rgba(44,82,130,0.03), transparent 23%);
     pointer-events: none;
-    animation: mesh-move 18s linear infinite;
     z-index: 0;
   }
 
   .section-bg-mesh.alt::before {
-    background: radial-gradient(circle at 25% 25%, rgba(44,82,130,0.06), transparent 8%),
-                radial-gradient(circle at 75% 75%, rgba(46,204,113,0.04), transparent 12%),
-                radial-gradient(circle at 60% 40%, rgba(155,89,182,0.03), transparent 20%);
-  }
-
-  @keyframes mesh-move {
-    0% { transform: translate3d(0,0,0) scale(1); }
-    50% { transform: translate3d(-6%,4%,0) scale(1.02); }
-    100% { transform: translate3d(0,0,0) scale(1); }
+    background: radial-gradient(circle at 25% 25%, rgba(44,82,130,0.06), transparent 11%),
+                radial-gradient(circle at 75% 75%, rgba(46,204,113,0.04), transparent 15%),
+                radial-gradient(circle at 60% 40%, rgba(155,89,182,0.03), transparent 23%);
   }
 
   /* Ensure section inner content sits above the mesh */
@@ -824,7 +813,8 @@ html.dark-mode-preload body .logo-pill {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    top: -1.6rem;
+    top: -0.8rem;
+    z-index: 2;
     background: linear-gradient(135deg, #4a90e2, #9b59b6);
     color: white;
     padding: 0.25rem 0.5rem;
@@ -841,18 +831,6 @@ html.dark-mode-preload body .logo-pill {
     box-shadow: 0 20px 50px rgba(0,0,0,0.12) !important;
   }
 
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.05) 25%,
-    rgba(255, 255, 255, 0.1) 50%,
-    rgba(255, 255, 255, 0.05) 75%
-  );
-  background-size: 1000px 100%;
-  animation: shimmer 2s infinite;
-  border-radius: 8px;
-}
-
 /* 13. Animated Hero Gradient */
 @keyframes gradient-move {
   0% {
@@ -867,6 +845,11 @@ html.dark-mode-preload body .logo-pill {
 }
 
 .animated-hero-bg {
+  /* svh = the viewport with mobile browser toolbars showing, so the hero is not
+     taller than the visible screen on phones. vh is the fallback. */
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 2rem clamp(1rem, 4vw, 2rem);
   background: linear-gradient(
     135deg,
     #0f2027,
@@ -879,13 +862,26 @@ html.dark-mode-preload body .logo-pill {
   animation: gradient-move 15s ease infinite;
 }
 
-/* Ensure hero text wraps on small screens */
+.hero-socials {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+
+/* Entrance is CSS-only so the hero paints straight from the prerendered HTML.
+   (It used to sit at opacity:0 until React hydrated and flipped a state flag.) */
+.hero-content {
+  animation: fadeInUp 0.7s ease-out both;
+}
+
+/* Wrap whole words. The old rules (overflow-wrap:anywhere + hyphens:auto) split
+   words mid-syllable on phones ("experi-ence", "scal-able"). */
 .animated-hero-bg h1,
 .animated-hero-bg h2,
 .animated-hero-bg p {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 /* Hero specific responsive rules */
@@ -904,23 +900,32 @@ html.dark-mode-preload body .logo-pill {
   color: rgba(255,255,255,0.9);
   line-height: 1.4;
   white-space: normal;
+  text-wrap: balance;
 }
 
 .animated-hero-bg .hero-summary {
   font-size: clamp(1.05rem, 2.2vw, 1.25rem);
   line-height: 1.8;
-  margin: 0 auto 3rem;
+  margin: 0 auto 2.5rem;
   color: rgba(255,255,255,0.75);
-  max-width: min(90vw, 800px);
+  max-width: min(100%, 800px);
   white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  text-wrap: pretty;
+}
+
+/* On phones the nav (name, theme toggle, menu button) spans the full width, so
+   the headshot needs to start below it. On desktop the centre of the nav is
+   empty and the original tight layout fits one 900px-tall screen, so it stays. */
+@media (max-width: 767px) {
+  .animated-hero-bg { padding-top: 5.5rem; }
+  .animated-hero-bg .hero-summary { margin-bottom: 1.5rem; }
+  .hero-socials { margin-bottom: 1.75rem; }
 }
 
 @media (max-width: 380px) {
   .animated-hero-bg .hero-name { font-size: clamp(1.9rem, 8vw, 3rem); }
   .animated-hero-bg .hero-title { font-size: clamp(1.2rem, 5.5vw, 1.6rem); }
-  .animated-hero-bg .hero-summary { font-size: 0.98rem; padding: 0 0.5rem; }
+  .animated-hero-bg .hero-summary { font-size: 0.98rem; }
 }
 
 /* 14. Active Nav Link */
@@ -984,4 +989,22 @@ html.dark-mode-preload body .logo-pill {
     transform: none !important;
     pointer-events: auto !important;
   }
+}
+
+/* ---------------------------------------------------------------
+   Reduced motion: stop every ambient/looping animation, keep the page
+   fully usable. The logo belt becomes a normal swipeable row.
+   --------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .logo-track { animation: none !important; }
+  .logo-belt { overflow-x: auto; }
 }
