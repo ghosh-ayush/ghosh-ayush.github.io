@@ -1,7 +1,9 @@
 # Ayush Ghosh — Portfolio
 
-Personal portfolio for Ayush Ghosh, AI Product Manager & Software Engineer.
-React 18 + Vite, prerendered to static HTML, deployed to GitHub Pages.
+Personal portfolio for Ayush Ghosh, AI Product Manager.
+Written as React components, built by Vite into one static HTML file, deployed
+to GitHub Pages. The published page ships no React: about 26 kB of HTML (gzip)
+with its CSS and JS inline, two subset fonts and the images.
 
 Live: <https://ghosh-ayush.github.io>
 
@@ -32,19 +34,21 @@ app/index.html              SOURCE entry: <head> metadata + #root mount point
 index.html                  BUILT output, committed. Do not edit by hand.
 portfolio-data.json         All content. Edit this, not the components.
 src/
-  App.jsx                   The whole application
-  main.jsx                  Browser entry (hydrates the prerendered markup)
+  App.jsx                   The whole page as presentational components (no hooks)
+  behaviors.js              All runtime JavaScript: theme, reveals, carousel, analytics
+  main.jsx                  Browser entry: styles + behaviors (mounts React in dev only)
   entry-server.jsx          Build-time entry used by the prerenderer
   styles.css                Global stylesheet
 scripts/
-  prerender.mjs             Renders App to static HTML, injects into dist/index.html
+  prerender.mjs             Renders App to static HTML, inlines CSS/JS, subsets fonts,
+                            writes JSON-LD, llms.txt and sitemap.xml
   publish-root.mjs          Copies dist/ over the repo root for Pages
   make-og-card.mjs          Regenerates the 1200x630 social preview image
   optimize-images.mjs       Resizes / re-encodes images
 public/                     Copied verbatim to the site root
   assets/images/            Logos, headshot, project shots, og-card.png
   documents/resume.pdf      Served by the hero download button
-  robots.txt, sitemap.xml, 404.html, favicon.svg
+  robots.txt, 404.html, favicon.svg   (sitemap.xml and llms.txt are generated)
 .github/workflows/deploy.yml  Builds and publishes to GitHub Pages on push to master
 ```
 
@@ -56,15 +60,39 @@ public/                     Copied verbatim to the site root
 - the same component tree can be rendered to HTML during the build.
 
 `npm run build` runs Vite, then `scripts/prerender.mjs` renders `PortfolioApp`
-with `renderToString` and injects the result into `dist/index.html`. The browser
-bundle then calls `hydrateRoot` over that markup. Crawlers and social scrapers
+with `renderToString` and injects the result into `dist/index.html`. The production
+site ships **no React**: `src/App.jsx` is purely presentational, and the only
+runtime code is `src/behaviors.js` (theme toggle, scroll reveals, carousel and
+analytics events, about 1.6 kB gzipped).
+The same script inlines the stylesheet and script into `index.html`, so the first
+response is enough to paint the page (no separate CSS or JS request). It also
+generates the JSON-LD structured data, `llms.txt` (a plain
+Markdown profile for AI assistants) and `sitemap.xml` from `portfolio-data.json`. Crawlers and social scrapers
 (LinkedIn, Slack, X) see real content without executing JavaScript.
 
-Because of this, **anything used during render must be SSR-safe** — no bare
-`window` / `document` / `localStorage` outside `useEffect`. Guard with
-`typeof window !== 'undefined'`, or move it into an effect. Responsive layout
-should be done in CSS media queries rather than reading `window.innerWidth`
-during render, otherwise the server and client markup diverge.
+Because of this, **components in `src/App.jsx` never run in the browser**. Do
+not add hooks, state or event handlers there: they are silently dropped from
+the published page. Anything interactive goes in `src/behaviors.js`, attached to
+the markup through a `data-` attribute, and layout that depends on screen size
+goes in CSS.
+
+### What keeps it fast
+
+These are easy to undo by accident, so they are written down:
+
+- **Only the first screen is rendered before first paint.** Sections below the
+  hero use `content-visibility: auto`; `behaviors.js` renders them one at a time
+  when the browser is idle. Without JavaScript the page renders in full.
+- **Fonts are subset at build time** to the characters the page uses (plus all
+  of ASCII), which takes them from 70 kB to 48 kB. New characters in
+  `portfolio-data.json` are picked up automatically on the next build.
+- **Nothing animates on the main thread while the page is idle.** The three
+  looping hero animations use `transform` / `opacity` only. Avoid looping
+  animations of `background-position`, `box-shadow`, `filter` and the like.
+- **Every image has `width` and `height`**, so nothing shifts as images load,
+  and everything below the hero is `loading="lazy"`.
+- **Content is never hidden without JavaScript.** Scroll reveals only apply
+  under `html.js`, which the head script sets when it knows they can run.
 
 ## Editing content
 
@@ -72,17 +100,37 @@ Everything lives in `portfolio-data.json`:
 
 | Key | Notes |
 |---|---|
-| `personal` | Name, title, `headline` + `summary` (the hero copy), location, email, calendly |
+| `personal` | Name, `title` (browser title, structured data, OG card), `heroTitle` (shown in the hero), `headline` + `summary`, location, email, calendly |
 | `social` | Hero and footer icon links |
 | `experience` | Timeline entries. `description` accepts inline HTML for `<strong>` labels. |
 | `projects` | Omit `image` to get a gradient title tile; omit `link` to hide the CTA. |
 | `skills` | `nontechnical` / `technical`, each a list of categories with `items` |
 | `education` | `degrees` and `certifications` |
 | `testimonials` | LinkedIn recommendations |
-| `highlights` | The three cards in the About section |
+| `results` | The outcomes table under the hero |
+| `perspectives` | The three short stances under Projects |
+| `faq` | Quick answers; also emitted as FAQPage structured data and into `llms.txt` |
 
-Changing `personal.name`, `title` or `headline` also changes the OG card — run
-`node scripts/make-og-card.mjs` afterwards to regenerate it.
+Changing `personal.name`, `heroTitle`, `headline` or `headlineMark` also changes
+the OG card. Run `node scripts/make-og-card.mjs` afterwards to regenerate it.
+
+### Changing the colours
+
+Every colour on the page is a token in the two blocks at the top of
+`src/styles.css` (`:root` for light, `:root[data-theme='dark']` for dark). Nothing
+else in the stylesheet names a colour, so a new palette is a change to those two
+blocks. Three small files repeat a few of the values and need the same edit:
+
+- `app/index.html`: the two `theme-color` tags (the page background in each theme)
+- `public/404.html`: background, text and button colour
+- `public/favicon.svg`: tile and letters
+
+Then run `node scripts/make-og-card.mjs`. It reads the tokens from the
+stylesheet and redraws the link-preview image and the iOS icon to match.
+
+The chart on the Experience section tells three things apart by colour alone
+(`--seg-eng`, `--accent`, `--mark`), so keep those three clearly different, and
+keep text at 4.5:1 or better against its background in both themes.
 
 ### Adding an image
 
@@ -98,8 +146,8 @@ so the repo root *is* the published site. That is why the layout looks unusual:
 
 - `app/index.html` is the source entry Vite builds from
 - `index.html` at the root is **build output** and is committed
-- `assets/`, `documents/`, `favicon.svg`, `404.html`, `robots.txt`, `sitemap.xml`
-  at the root are likewise build output
+- `assets/`, `documents/`, `favicon.svg`, `404.html`, `robots.txt`, `sitemap.xml`,
+  `llms.txt` at the root are likewise build output
 
 Pushing to `master` runs `.github/workflows/deploy.yml`, which rebuilds and commits
 the refreshed output for you, so editing `portfolio-data.json` and pushing is enough.
@@ -123,6 +171,10 @@ no duplicated assets in git.
 
 ## Analytics
 
-Google Analytics 4, ID `G-V4F5XVFQY8`, configured in `app/index.html`. Events
-tracked: page view, section views, outbound link clicks, resume download, scroll
-depth (25/50/75/90%), and dark-mode toggles.
+Google Analytics 4, ID `G-V4F5XVFQY8`, configured in `app/index.html` and loaded
+after the page has finished loading. Events, sent from `src/behaviors.js`: page
+view, `view_section` (once per section), `outbound_click`, `theme_toggle`, and a
+named event for each call to action (`book_call_hero`, `book_call_header`,
+`book_call_footer`, `email_hero`, `email_footer`, `resume_download`,
+`social_<network>`, `project_<id>`). To track a new link, add
+`data-track="event_name"` to it.

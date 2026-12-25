@@ -1,0 +1,151 @@
+# Ayush Ghosh
+
+> Ayush Ghosh is an AI Product Manager in Dallas, TX. Founding Product Lead at SOCAi Labs. 6+ years across AI products, analytics and engineering in healthcare, medical devices and finance.
+
+Ayush Ghosh is an AI Product Manager based in Dallas, TX. I lead product for AI in places where being wrong is expensive: clinical diagnostics, medical devices and investment research. I started as an engineer, so I scope with the model, the data and the roadmap on the same page. Founding Product Lead at SOCAi Labs, leading product, engineering and design for an AI visual diagnostic platform in dermatology.
+
+- Website: https://ghosh-ayush.github.io/
+- Email: ayush.ghosh@outlook.com
+- Book a call: https://calendly.com/ayushghosh990/30min
+- LinkedIn: https://www.linkedin.com/in/ayush-ghosh/
+- GitHub: https://github.com/ghosh-ayush
+- Google Scholar: https://scholar.google.com/citations?user=6cbn8bkAAAAJ&hl=en
+- Resume (PDF): https://ghosh-ayush.github.io/documents/resume.pdf
+
+## Results
+
+Current role, SOCAi Labs:
+- 10+ person team led: Across product, engineering, AI and design
+- Bi-weekly releases: Up from a quarterly release cycle
+- 1,000+ concurrent users: Platform capacity, up from pilot scale
+- Hours to resolve issues: Down from days, after adding monitoring
+
+Earlier roles:
+- 99% uptime: Implant telemetry sync, after owning its roadmap end to end (Humannity MedTec)
+- 40% faster support resolution: Centralized clinical dashboard that cut mean time to resolution (Humannity MedTec)
+- 25% less analyst prep time: RAG-based executive intelligence tool over complex financial data (Sculptor Capital)
+- 30% faster model iteration: Data infrastructure modernized on Databricks (Sculptor Capital)
+- 30% more physician engagement: KPI frameworks and engagement models for the Ozempic program (ZS Associates)
+- 10M+ records a month: Real-time analytics dashboards for global commercial teams (ZS Associates)
+
+## Experience
+
+### Founding Product Lead, SOCAi Labs (Dec 2025 to Present, Dallas, TX)
+
+- Scope: Lead a cross-functional team of 10+ across product, engineering, AI and design, working with executive leadership and clinical advisors.
+- Delivery Speed: Set up prioritization frameworks and release processes that moved delivery from quarterly releases to bi-weekly deployments.
+- Scale and Reliability: Directed a platform modernization that grew capacity from pilot deployments to 1,000+ concurrent users, with monitoring that cut issue resolution from days to hours.
+- 0→1 and Adoption: Turned clinical research into a shipping product across mobile capture, clinician portal and AI analysis, and launched end-to-end customer onboarding with repeatable playbooks for early clinical partners.
+
+### AI PM (Data Science), Sculptor Capital Management (June 2025 to Dec 2025, New York, NY)
+
+- AI Strategy & Delivery: Spearheaded the roadmap for a RAG-based executive intelligence tool, reducing analyst prep time by 25% through automated synthesis of complex financial data.
+- Operational Transformation: Modernized data infrastructure using Databricks to accelerate model iteration by 30%, while deploying interactive BI dashboards that shortened executive decision cycles by 20%.
+
+### Software Engineer II (Data & Cloud), Humannity MedTec — Alfred Mann Foundation (Sep 2023 to May 2025, Los Angeles, CA)
+
+- Product Lifecycle Management: Led the telemetry sync roadmap to achieve 99% uptime and launched a centralized clinical dashboard that slashed support resolution time (MTTR) by 40%.
+- Cross-Functional Leadership: Optimized the patient journey analytics pipeline by 50% while leading Agile ceremonies that improved team sprint velocity by 20%.
+
+### Business Intelligence Researcher, St. Cloud State University (Jan 2023 to Oct 2023, St. Cloud, MN)
+
+- Optimized implant-telemetry flow—cut sync delay 30% and achieved 99% uptime by writing the C# ingestion code, SQLite caching and AWS ETL.
+- Built a log-manager dashboard (S3 events & DynamoDB) that improved remote debugging throughput by 40%.
+
+### Decision Analytics Associate (Data Science), ZS Associates (Jan 2021 to Jul 2022, Pune, India)
+
+- Data-Driven Growth: Developed KPI frameworks and physician engagement models for the Ozempic program, resulting in a 30% increase in engagement and measurable market share uplift.
+- Scalable Insights: Engineered real-time analytics dashboards processing 10M+ records monthly, accelerating the insight-to-action cycle for global commercial teams.
+
+### Program Manager (Volunteer), Entrepreneurship Development Cell (Sep 2017 to May 2020, Patiala, India)
+
+- Managed a 150+ member team at the Entrepreneurship Development Cell, mentoring startups and securing $190K in funding.
+- Led digital content strategy and market research at CoLinkers Event Management, boosting event visibility and engagement by 20%.
+
+### Process Engineer (Intern), UPRVUNL (Jun 2019 to Jul 2019, Sonebhadra, India)
+
+- Analyzed SCADA and DCS data, collaborated with the Control and Instrumentation department, achieved 15% downtime reduction through data-driven optimization of equipment and processes.
+
+### Process Engineer (Intern), HINDALCO (Dec 2018 to Jan 2019, Sonebhadra, India)
+
+- Analyzed data produced by Supervisory Control and Data Acquisition (SCADA) systems to discover trends, patterns, and anomalies in temperature, pressure, and other important indicators in a power generating unit for an aluminum and copper manufacturing facility.
+
+### Global Supply Chain Data Scientist (Intern), Asmara Group (Jun 2018 to Jul 2018, Gurugram, India)
+
+- Contributed to international supply chain operations by supporting the relationships with suppliers across 18 countries. Assisted in the development and implementation of a supplier scorecard that reduced defects by 3%.
+
+### Social Media Data Scientist (Intern), CoLinkers Events Management (Sep 2017 to Feb 2018, Patiala, India)
+
+- Combined data analysis and content marketing expertise to optimize digital content strategy for website, social media, and email newsletters. Conducted market research and used SEO techniques to increase online visibility and contributed to successful event outcomes.
+
+## Projects and publications
+
+- Mobile App UI/UX: Designed 15+ Figma/Balsamiq Mobile app screens based on user research; validated UX through stakeholder walkthroughs, reducing rework by 30%. Built with Figma, Balsamiq, User research.
+- Academic World Dashboard: Designed and deployed full-stack Dash dashboard, handling 100k+ daily requests with containerized microservices. Implemented advanced graph queries in Neo4j to uncover research collaborations, increasing stakeholder insight by 60%. Built with FastAPI, Dash/Plotly, MySQL / MongoDB / Neo4j. https://mediaspace.illinois.edu/media/t/1_sqdt7fqv
+- Personalised Loyalty Model: Developed and tuned the XGBoost recommendation engine, achieving 98.8% accuracy on customer retention predictions. Visualized model output with interactive dashboards in Tableau to guide marketing strategy, increasing campaign ROI by 25%. Built with XGBoost on AWS EC2, ASEM 2023 Paper. https://scholar.google.com/citations?view_op=view_citation&hl=en&user=6cbn8bkAAAAJ&citation_for_view=6cbn8bkAAAAJ:u5HHmVD_uO8C
+- AI Resume Generator: Built a RAG pipeline using LangChain and FAISS for vector similarity search, achieving 92% relevance on test queries. Implemented GPT-4 integration to generate ATS-optimized resumes and cover letters from job descriptions, reducing manual drafting time by 80%. Built with LangChain, FAISS, GPT-4.
+
+## Education
+
+- Master of Computer Science (Data Science), University of Illinois Urbana-Champaign (Jan 2024 to Dec 2025)
+- Master of Engineering Management, St. Cloud State University (Aug 2022 to Aug 2024)
+- Bachelor in Engineering of Electronics & Communications, Thapar Institute of Engineering & Technology (Jul 2017 to Jul 2021)
+
+## Certifications
+
+- Certified Six Sigma Green Belt, Minnesota West Community and Technical College (Sep 2023)
+- Certified Associate in Engineering Management, American Society for Engineering Management (Oct 2024)
+- AI Product Management (Specialization), Duke University (Coursera) (Jun 2023)
+- Data Science (Specialization), IBM (Coursera) (Jun 2023)
+- Software Development Lifecycle (Specialization), University of Minnesota (Coursera) (Jun 2023)
+- Project Management (Specialization), Google (Coursera) (May 2023)
+- Data Analytics (Specialization), Google (Coursera) (Jul 2022)
+- Machine Learning (Specialization), Stanford University (Coursera) (Feb 2023)
+- Supply Chain Management (Specialization), Rutgers University (Coursera) (Jun 2023)
+- Prompt Engineering for ChatGPT, Vanderbilt University (Coursera) (Jun 2023)
+
+## Skills
+
+- Product Strategy & Vision: Roadmapping, Prioritization & OKRs, Market Analysis, Stakeholder Management, Product Analytics, A/B testing, User Research, User Stories, Product Governance, Customer Onboarding
+- AI Governance & MLOps Strategy: Model Ethics, Evaluation, Regulatory (FDA/ISO), AI Ethics, Cloud Architecture, MLOps Workflows, Data Engineering Best Practices, Healthcare & Medical Devices, Big Data Analytics
+- Execution & Growth: Team Leadership, Release Management, KPIs, Reporting, Documentation, Team Building, Presentation, Root Cause Analysis, Critical Thinking, Continuous Learning, Prioritization, Agile Planning
+- AI/ML Ecosystem: LLMs, RAG, Computer Vision, TensorFlow, PyTorch, Keras, scikit-learn, XGBoost, LangChain, Hugging Face
+- Data & Cloud Architecture: AWS (S3, EC2, Lambda, DynamoDB, Redshift), GCP (BigQuery), Databricks, Spark, Hadoop, MongoDB, SQL
+- Development & Deployment: Python, Bash, C#, R, Java, C++, XAML, HTML, CSS, MATLAB, .NET (Xamarin, MAUI), NUnit, FastAPI/Flask, pytest, Selenium, Docker, MLflow, Kubernetes, CI/CD, Observability & Monitoring, Git/GitHub, Postman, Plotly/Dash, Tableau, PowerBI, matplotlib, seaborn, Excel
+
+## Recommendations
+
+- "I'm happy to recommend Ayush Ghosh, a talented engineer in our R&D department. He enhanced our clinical mobile app by merging diverse datasets, creating custom visualizations, and delivering data-science insights that shaped our development decisions. Ayush is skilled in cloud APIs, Python-driven workflows, and dashboard design, communicates clearly, and consistently supports his teammates." Rod Faris, Senior Principal Software Engineer, huMannity Medtec
+- "Ayush is the kind of engineer everyone wants to work with: He's inquisitive and quick to learn new material and concepts; he's passionate about the medical device industry service to our patients; he's innovative and knowledgeable about his field and beyond; he's a good teacher -- I learned a lot from him; and he's very personable, even under pressure. Ayush has a shining career ahead of him." John Osmand, Embedded Software and Signal Processing Engineer, Alfred Mann Foundation
+- "My overlap with Ayush was just a couple of months, however, during that time what I have noticed is that Ayush has a great analytical thought process and he is always ready to take up new challenges. His curiosity to learn new things and evolve is something that helps him in doing that as well. Based on what I have seen and heard, he is going to excel wherever he goes." Nitin Gupta, Manager, ZS Associates
+- "Ayush is a super smart guy with keen intuition. Very strong on both technical and soft skills. Good at his job, good at communicating, good at reasoning and seeing underlying patterns and importance." Daniel Kohler, Sr. Firmware Engineer, Alfred Mann Foundation
+- "I had the privilege of studying alongside Ayush during our Master's in Engineering Management, and I can confidently say that his analytical prowess and leadership abilities are truly exceptional. Ayush consistently demonstrated a keen insight into complex problems and a proactive approach to collaborative learning. His ability to balance rigorous academic demands with innovative thinking made him an invaluable teammate." Faizan Q. Warraich, Field Engineer, Blattner Energy
+- "Ayush has shown immense competitiveness and analytical skills in his tenure of 1.5 years at ZS. He has good work ethics and a learning attitude which will help him take his career to a height." Rishabh Choubey, Data Science and Analytics Professional, EVERSANA | Ex-ZS
+- "Having worked with many professionals throughout my journey, Ayush was a unique one to work with. He has critical thinking ability and always ready to take up challenges and explore new avenues. His work ethics are pristine and his ability to tackle any problem is remarkable with a warm smile. Ayush would become appreciated member of any team." Poulomee Roy, Data Scientist | PhD Candidate, SUNY Buffalo | Ex-ZS
+- "I've worked with Ayush since he joined ZS, and it has been a pleasure to watch him grow as a team member. He has shown great coordination with other team members and was always flexible to take up the different tasks. Ayush's strength is his command of complex data analytics, allowing him to undertake large projects easily. He has also drawn insightful summaries which helped the team to take important decisions." Sidhant Chetal, Decision Analytics Consultant, ZS Associates
+- "I worked with Ayush on a Final-Year entrepreneurship project, his dedication towards work is unmatched and he thrives under pressure. He is dependable and efficient in carrying out the tasks in hand." Aseem Verma, Strategy Consultant, Accenture | ISB Co'25
+- "Ayush is a very hard-working individual and a great team player. He is a quick learner and knows the correct way to implement his learning. He has a very positive aura which motivates the complete team." Rajnish Jha, R&D HVDC Engineer, Hitachi Energy Sweden
+- "Ayush is a motivated, forward-thinking and intelligent person who has lots of knowledge in his field. It was wonderful to work with him. He leads by example and I find his enthusiasm and dedication both inspiring and motivating." Maganjot Singh, Product Manager, Noise
+- "Ayush is an eager learner with a sharp mind. He has displayed enhanced resourcefulness in all his engagements. I had the opportunity to mentor him for communication skills and he excelled in the programme through his innovative and creative participation. Ayush's organisational skills and interpersonal relationship skills were pleasantly displayed during an event he had managed for his university." Sudeiti Jindal, Founder & CEO | Soft Skills Mentor, Published Author
+
+## FAQ
+
+### Who is Ayush Ghosh?
+
+Ayush Ghosh is an AI Product Manager based in Dallas, Texas. He is the Founding Product Lead at SOCAi Labs, where he leads a cross-functional team of 10+ across product, engineering, AI and design for an AI-driven visual diagnostic platform for dermatology. He has 6+ years of experience across AI products, analytics and engineering.
+
+### What kinds of AI products has he built?
+
+A 0-to-1 clinical AI computer-vision platform at SOCAi Labs spanning mobile capture, a clinician portal and AI analysis, scaled from pilot deployments to 1,000+ concurrent users, a RAG-based executive intelligence tool at Sculptor Capital Management that cut analyst prep time by 25%, implant telemetry and clinical dashboards at Humannity MedTec with 99% uptime, and analytics for the Ozempic program at ZS Associates processing 10M+ records a month.
+
+### Which industries does he work in?
+
+Healthcare AI and medical devices, financial services, and pharmaceutical commercial analytics. Most of his work has been in regulated or high-stakes settings.
+
+### How technical is he?
+
+He worked as a software engineer and data scientist before moving into product, and holds a Master of Computer Science in Data Science from the University of Illinois Urbana-Champaign. He works hands-on with Python, SQL, LLMs and RAG, PyTorch, AWS and Databricks.
+
+### How do I contact Ayush Ghosh?
+
+Email ayush.ghosh@outlook.com, book a 30-minute call at calendly.com/ayushghosh990/30min, or message him on LinkedIn at linkedin.com/in/ayush-ghosh.
