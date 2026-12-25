@@ -1,13 +1,13 @@
-import React from 'react';
-import { createRoot, hydrateRoot } from 'react-dom/client';
-import PortfolioApp from './App.jsx';
+import './styles.css';
+import './behaviors.js';
 
-const container = document.getElementById('root');
-
-// The production build ships prerendered markup, so hydrate it rather than
-// throwing it away. `npm run dev` serves an empty shell, so mount normally.
-if (container.hasChildNodes()) {
-  hydrateRoot(container, <PortfolioApp />);
-} else {
-  createRoot(container).render(<PortfolioApp />);
+// Production ships prerendered HTML and no React. `npm run dev` serves an empty
+// shell, so mount the component tree there for hot reload. The dynamic import
+// is dropped from the production bundle.
+if (import.meta.env.DEV) {
+  Promise.all([import('react'), import('react-dom/client'), import('./App.jsx')]).then(
+    ([{ createElement }, { createRoot }, { default: PortfolioApp }]) => {
+      createRoot(document.getElementById('root')).render(createElement(PortfolioApp));
+    }
+  );
 }

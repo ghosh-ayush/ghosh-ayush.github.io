@@ -1,6 +1,6 @@
 # Ayush Ghosh — Portfolio
 
-Personal portfolio for Ayush Ghosh, AI Product Manager & Software Engineer.
+Personal portfolio for Ayush Ghosh, AI Product Manager.
 React 18 + Vite, prerendered to static HTML, deployed to GitHub Pages.
 
 Live: <https://ghosh-ayush.github.io>
@@ -56,8 +56,13 @@ public/                     Copied verbatim to the site root
 - the same component tree can be rendered to HTML during the build.
 
 `npm run build` runs Vite, then `scripts/prerender.mjs` renders `PortfolioApp`
-with `renderToString` and injects the result into `dist/index.html`. The browser
-bundle then calls `hydrateRoot` over that markup. Crawlers and social scrapers
+with `renderToString` and injects the result into `dist/index.html`. The production
+site ships **no React**: `src/App.jsx` is purely presentational, and the only
+runtime code is `src/behaviors.js` (theme toggle and analytics events, about 1 kB).
+The same script inlines the stylesheet and script into `index.html`, so the first
+response is enough to paint the page (no separate CSS or JS request). It also
+generates the JSON-LD structured data, `llms.txt` (a plain
+Markdown profile for AI assistants) and `sitemap.xml` from `portfolio-data.json`. Crawlers and social scrapers
 (LinkedIn, Slack, X) see real content without executing JavaScript.
 
 Because of this, **anything used during render must be SSR-safe** — no bare
@@ -72,14 +77,16 @@ Everything lives in `portfolio-data.json`:
 
 | Key | Notes |
 |---|---|
-| `personal` | Name, title, `headline` + `summary` (the hero copy), location, email, calendly |
+| `personal` | Name, `title` (browser title, structured data, OG card), `heroTitle` (shown in the hero), `headline` + `summary`, location, email, calendly |
 | `social` | Hero and footer icon links |
 | `experience` | Timeline entries. `description` accepts inline HTML for `<strong>` labels. |
 | `projects` | Omit `image` to get a gradient title tile; omit `link` to hide the CTA. |
 | `skills` | `nontechnical` / `technical`, each a list of categories with `items` |
 | `education` | `degrees` and `certifications` |
 | `testimonials` | LinkedIn recommendations |
-| `highlights` | The three cards in the About section |
+| `results` | The outcomes table under the hero |
+| `perspectives` | The three short stances under Projects |
+| `faq` | Quick answers; also emitted as FAQPage structured data and into `llms.txt` |
 
 Changing `personal.name`, `title` or `headline` also changes the OG card — run
 `node scripts/make-og-card.mjs` afterwards to regenerate it.
