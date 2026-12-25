@@ -6,6 +6,8 @@
 //   - /sitemap.xml with today's lastmod
 // The production page ships no React; see src/main.jsx.
 import { build } from 'vite';
+import subsetFont from 'subset-font';
+import { createHash } from 'node:crypto';
 import { readFile, writeFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -94,7 +96,34 @@ const graph = {
 };
 const ld = `<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>`;
 
-const fonts = (await readdir(path.join(DIST, 'assets'))).filter((f) => f.endsWith('.woff2'));
+// ---- fonts: keep only the characters the page uses ---------------------------
+// The two variable fonts are the largest thing a first visit downloads. Subset
+// each to the characters that actually appear in the rendered page, plus all of
+// printable ASCII and common punctuation so small copy edits never fall back to
+// a system font. A new character in portfolio-data.json is picked up here on
+// the next build. Subset files are named by content hash.
+const assetsDir = path.join(DIST, 'assets');
+const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'", '&#39;': "'" };
+const visibleText = appHtml.replace(/<[^>]+>/g, ' ').replace(/&(amp|lt|gt|quot|#x27|#39);/g, (m) => ENTITIES[m]);
+const ALWAYS =
+  Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') +
+  '\u00a0\u00a9\u00ae\u00b7\u00d7\u00e9\u00c9\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u2192\u2212\u2122';
+const glyphs = [...new Set(visibleText + ALWAYS)].join('');
+const fontRenames = new Map();
+let fontBytesBefore = 0;
+let fontBytesAfter = 0;
+for (const file of (await readdir(assetsDir)).filter((f) => f.endsWith('.woff2'))) {
+  const original = await readFile(path.join(assetsDir, file));
+  const subset = await subsetFont(original, glyphs, { targetFormat: 'woff2' });
+  const hash = createHash('sha256').update(subset).digest('hex').slice(0, 8);
+  const name = `${file.replace(/-latin-wght-normal-[\w-]+\.woff2$/, '')}-${hash}.woff2`;
+  await rm(path.join(assetsDir, file));
+  await writeFile(path.join(assetsDir, name), subset);
+  fontRenames.set(file, name);
+  fontBytesBefore += original.length;
+  fontBytesAfter += subset.length;
+}
+const fonts = [...fontRenames.values()];
 const preloads = fonts
   .map((f) => `<link rel="preload" as="font" type="font/woff2" href="/assets/${f}" crossorigin />`)
   .join('\n    ');
@@ -110,7 +139,6 @@ html = html.replace('<!--head-inject-->', `${preloads}\n    ${ld}`);
 // Both are small, and this is a one-page site, so a separate cached file buys
 // nothing. Inlining removes the render-blocking CSS request: the first response
 // is enough to paint the page.
-const assetsDir = path.join(DIST, 'assets');
 const cssTag = html.match(/<link rel="stylesheet"[^>]*href="\/assets\/([^"]+\.css)"[^>]*>/);
 if (cssTag) {
   const css = await readFile(path.join(assetsDir, cssTag[1]), 'utf8');
@@ -123,6 +151,8 @@ if (jsTag) {
   html = html.replace(jsTag[0], () => `<script type="module">${js.trim().replace(/<\/script/gi, '<\\/script')}</script>`);
   await rm(path.join(assetsDir, jsTag[1]));
 }
+// The inlined stylesheet still names the original font files.
+for (const [from, to] of fontRenames) html = html.split(from).join(to);
 await writeFile(DIST_HTML, html);
 
 // ---- llms.txt --------------------------------------------------------------
@@ -192,4 +222,5 @@ await writeFile(
 
 await rm(SSR_OUT, { recursive: true, force: true });
 console.log(`[prerender] injected ${(Buffer.byteLength(appHtml) / 1024).toFixed(1)} kB of static markup, JSON-LD and ${fonts.length} font preloads`);
+console.log(`[prerender] subset ${fonts.length} fonts to ${glyphs.length} characters: ${(fontBytesBefore / 1024).toFixed(1)} kB -> ${(fontBytesAfter / 1024).toFixed(1)} kB`);
 console.log('[prerender] wrote llms.txt and sitemap.xml');

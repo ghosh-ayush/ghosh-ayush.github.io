@@ -91,7 +91,7 @@ function Header() {
           ))}
         </nav>
         <div className="header-actions">
-          <button className="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme">
+          <button className="theme-toggle" type="button" data-theme-toggle aria-label="Dark theme" aria-pressed="false">
             <Icon name="moon" size={18} />
           </button>
           <a className="btn btn-primary btn-small" href={personal.calendly} {...ext} data-track="book_call_header">

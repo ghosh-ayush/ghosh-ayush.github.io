@@ -36,12 +36,16 @@
          portfolio-data.json by scripts/prerender.mjs and injected here. -->
     <!--head-inject-->
 
-    <!-- Before first paint: apply the saved or system theme, and switch on
-         scroll-reveal styling only when it can actually run. If the site
-         script never arrives, the fallback makes everything visible again. -->
+    <!-- Before first paint: apply the saved or system theme, defer rendering
+         of everything below the first screen, and switch on scroll-reveal
+         styling only when it can actually run. If the site script never runs,
+         the fallback makes everything visible again. -->
     <script>
       (function () {
         var d = document.documentElement;
+        // Sections below the first screen render lazily (see styles.css) and
+        // the site script fills them in when the browser is idle.
+        d.classList.add('defer-render');
         try {
           var saved = localStorage.getItem('darkMode');
           var dark = saved !== null ? saved === 'true' : window.matchMedia('(prefers-color-scheme: dark)').matches;

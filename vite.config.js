@@ -14,6 +14,12 @@ export default defineConfig({
   publicDir: path.join(ROOT, 'public'),
   base: '/',
   plugins: [react()],
+  resolve: {
+    // app/index.html loads ../src/main.jsx. The build resolves that on disk, but
+    // the dev server only sees the URL /src/main.jsx, which is above the Vite
+    // root; without this it answers with the HTML fallback and the page is blank.
+    alias: [{ find: /^\/src\//, replacement: `${path.join(ROOT, 'src')}/` }],
+  },
   build: {
     outDir: path.join(ROOT, 'dist'),
     emptyOutDir: true,
@@ -25,6 +31,9 @@ export default defineConfig({
       },
     },
     assetsInlineLimit: 2048,
+    // The page has one inline script and no dynamic imports, so there is
+    // nothing to preload and no need to ship the polyfill for it.
+    modulePreload: { polyfill: false },
   },
   server: {
     port: 5173,

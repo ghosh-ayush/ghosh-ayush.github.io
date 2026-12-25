@@ -142,9 +142,30 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
   .nav {
     order: 3; width: calc(100% + 2 * var(--pad)); margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad);
     overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    /* Fade the clipped edge so the strip reads as scrollable; the extra end
+       padding keeps the last link clear of the fade once you reach it. */
+    padding-right: 3rem;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
   }
   .nav::-webkit-scrollbar { display: none; }
-  html { scroll-padding-top: 7.5rem; }
+  /* Two pinned rows cost height on a phone, so keep them tight. */
+  .header-row { row-gap: 0; min-height: 0; padding-block: 0.35rem; }
+  html { scroll-padding-top: 7rem; }
+}
+/* A phone held sideways has very little height: a pinned two-row header would
+   cover a quarter of it, so let it scroll away with the page. */
+@media (max-height: 520px) {
+  .site-header { position: static; }
+  html { scroll-padding-top: 1rem; }
+}
+/* Touch screens: every standalone control is at least 44px tall. */
+@media (pointer: coarse) {
+  .brand, .nav a, .hero-social a, .text-link { min-height: 2.75rem; }
+  .nav a { display: inline-flex; align-items: center; }
+  .theme-toggle { width: 2.75rem; height: 2.75rem; }
+  .btn-small { min-height: 2.75rem; }
+  .role-company a { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
 }
 
 /* Hero */
@@ -208,8 +229,11 @@ h1 { font-family: var(--display); }
   box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.6);
 }
 .now-card strong { background: var(--mark); padding: 0 0.35em; border-radius: 3px; margin-right: 0.2em; }
-.now-dot { flex: none; width: 0.6rem; height: 0.6rem; margin-top: 0.42rem; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.22); animation: pulse 2.4s ease-out infinite; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(31, 157, 85, 0.5); } 100% { box-shadow: 0 0 0 10px rgba(31, 157, 85, 0); } }
+.now-dot { position: relative; flex: none; width: 0.6rem; height: 0.6rem; margin-top: 0.42rem; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.22); }
+/* The ripple animates transform and opacity only, so it runs on the compositor
+   and costs the main thread nothing while the page sits idle. */
+.now-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #1f9d55; opacity: 0.5; animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { to { transform: scale(2.8); opacity: 0; } }
 @media (max-width: 899px) {
   .hero-side { display: contents; }
   .portrait { order: -1; width: 8.5rem; }
@@ -218,6 +242,11 @@ h1 { font-family: var(--display); }
   .now-card { width: 100%; margin: 0; }
 }
 @media (max-width: 480px) { .hero-cta .btn { flex: 1 1 100%; } }
+/* The narrowest phones: a smaller portrait leaves the chip room for its words. */
+@media (max-width: 360px) {
+  .portrait { width: 6.75rem; }
+  .float-chip { left: calc(100% + 1.1rem); max-width: calc(100vw - 11.5rem); }
+}
 
 /* Logo belt */
 .belt { display: flex; align-items: center; gap: 0.9rem 1.75rem; padding-block: clamp(1.5rem, 3vw, 2.25rem); }
@@ -229,11 +258,21 @@ h1 { font-family: var(--display); }
 @media (max-width: 760px) {
   .belt { flex-direction: column; align-items: flex-start; }
   .belt p { max-width: none; }
-  .belt ul { flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: calc(100% + 2 * var(--pad)); margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); }
+  .belt ul {
+    flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    width: calc(100% + 2 * var(--pad)); margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad) 3rem;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
 }
 
 /* Sections */
 .section { padding-block: var(--gap); }
+/* Only the first screen is laid out and painted before first paint. Everything
+   below it is skipped until it nears the viewport; src/behaviors.js then fills
+   the rest in during idle time, so in-page links land exactly. The class is set
+   by the head script, so without JavaScript the page is rendered in full. */
+html.defer-render main > section:not(.hero) { content-visibility: auto; contain-intrinsic-size: auto 60rem; }
 .section-tint { background: var(--surface); }
 .section-head { display: grid; gap: 0.75rem 3rem; margin-bottom: clamp(2rem, 4vw, 3.25rem); align-items: end; }
 .section-head p { color: var(--muted); max-width: 36em; }
@@ -302,8 +341,17 @@ html.js .metric:not(.in) .viz-dots i { transform: scale(0.2); opacity: 0; }
 .career-legend li::before { content: ''; width: 0.85rem; height: 0.85rem; border-radius: 4px; background: var(--seg-eng); }
 .career-legend .k-product::before { background: var(--accent); }
 .career-legend .k-study::before { background: var(--mark); }
-.career-scroll { overflow-x: auto; scrollbar-width: thin; }
-.career-chart { min-width: 44rem; display: grid; gap: 0.5rem; }
+/* The chart needs 44rem. Where that does not fit it scrolls sideways, and the
+   reversed flex direction makes the scroller start at its right-hand end, so a
+   phone opens on the current role rather than on 2021. */
+.career-scroll { display: flex; flex-direction: row-reverse; overflow-x: auto; scrollbar-width: thin; }
+.career-chart { flex: 1 0 44rem; min-width: 44rem; display: grid; gap: 0.5rem; }
+@media (max-width: 860px) {
+  .career-scroll {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+  }
+}
 .career-row { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: center; }
 .career-years { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); padding-left: 3.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
 .career-rowlabel { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
@@ -368,10 +416,10 @@ details.more > div { margin-top: 1.5rem; }
 /* Projects */
 .projects { display: grid; gap: clamp(0.9rem, 2vw, 1.4rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
 .project { display: flex; flex-direction: column; overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; }
-.project:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+@media (hover: hover) { .project:hover { transform: translateY(-4px); box-shadow: var(--shadow); } }
 .project-visual { aspect-ratio: 16 / 9; background: var(--accent-soft); border-bottom: 1px solid var(--line); overflow: hidden; }
 .project-visual img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 0.5s; }
-.project:hover .project-visual img { transform: scale(1.04); }
+@media (hover: hover) { .project:hover .project-visual img { transform: scale(1.04); } }
 .project-text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; padding: clamp(1.1rem, 2.4vw, 1.6rem); flex: 1; }
 .project-text p { color: var(--muted); flex: 1; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -385,8 +433,8 @@ details.more > div { margin-top: 1.5rem; }
 .art-cta { fill: var(--mark); }
 .art-node { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
 .art-node-hot { fill: var(--accent); stroke: var(--accent); }
-.art-text { font: 700 14px var(--display); fill: var(--ink); }
-.art-sub { font: 500 11px var(--text); fill: var(--muted); }
+.art-text { font: 700 15px var(--display); fill: var(--ink); }
+.art-sub { font: 500 13.5px var(--text); fill: var(--muted); }
 .art-text-hot { fill: var(--accent-ink); }
 .art-arrow { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .perspectives { display: grid; gap: clamp(0.9rem, 2vw, 1.4rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
@@ -434,7 +482,8 @@ details.more > div { margin-top: 1.5rem; }
 .cert > span { display: grid; flex: 1; min-width: 0; font-size: 0.9375rem; }
 .cert-meta { color: var(--muted); }
 .cert > .icon { color: var(--muted); }
-a.cert:hover { border-color: var(--accent); transform: translateY(-2px); }
+a.cert:hover { border-color: var(--accent); }
+@media (hover: hover) { a.cert:hover { transform: translateY(-2px); } }
 a.cert:hover > .icon { color: var(--accent); }
 
 /* FAQ */
@@ -453,14 +502,10 @@ a.cert:hover > .icon { color: var(--accent); }
 .footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; }
 .site-footer .hero-social { margin-top: 0; }
 
-/* Lazy images: a skeleton shimmer holds the space until the file arrives.
-   Gated on html.js so nothing shimmers forever if the script never runs. */
-@keyframes shimmer { to { background-position: -200% 0; } }
+/* Lazy images fade in when they arrive. There is deliberately no animated
+   skeleton: every image already sits on a tinted tile, and a shimmer on each
+   not-yet-loaded image kept the main thread busy for as long as the page was open. */
 @keyframes img-in { from { opacity: 0; } }
-html.js img[loading='lazy']:not(.is-loaded) {
-  background: linear-gradient(100deg, rgba(120, 135, 170, 0.22) 30%, rgba(120, 135, 170, 0.07) 50%, rgba(120, 135, 170, 0.22) 70%) 0 0 / 200% 100%;
-  animation: shimmer 1.3s linear infinite;
-}
 img.is-fresh { animation: img-in 0.45s ease; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -473,5 +518,11 @@ img.is-fresh { animation: img-in 0.45s ease; }
   .card { box-shadow: none; break-inside: avoid; }
   .carousel-track { flex-wrap: wrap; overflow: visible; }
   html.js [data-reveal] { opacity: 1 !important; transform: none !important; }
+  html.defer-render main > section:not(.hero) { content-visibility: visible; }
 }
-@media (max-width: 360px) { .brand-mark { display: none; } .header-row { gap: 0.4rem 0.75rem; } }
+@media (max-width: 360px) {
+  .brand-mark { display: none; }
+  .header-row { column-gap: 0.5rem; }
+  .header-actions { gap: 0.4rem; }
+  .btn-small { padding-inline: 0.8rem; }
+}

@@ -5,7 +5,7 @@
 //   app/, src/, public/, scripts/  -> source (ignored by Pages, harmless)
 //   index.html, assets/, 404.html, ... -> build output, committed and served
 //
-// Stale hashed bundles are removed first so old assets/index-*.js do not pile up.
+// Stale hashed bundles and fonts are removed first so old files do not pile up.
 import { readdir, stat, mkdir, copyFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -28,11 +28,12 @@ if (!(await exists(DIST))) {
   throw new Error('dist/ not found - run `vite build` first');
 }
 
-// 1. Drop previous hashed bundles at the root so they do not accumulate.
+// 1. Drop previous hashed bundles and fonts at the root so they do not accumulate.
+//    (Font files are named by a hash of their contents; see scripts/prerender.mjs.)
 const rootAssets = path.join(ROOT, 'assets');
 if (await exists(rootAssets)) {
   for (const f of await readdir(rootAssets)) {
-    if (/^index-.*\.(js|css)$/.test(f)) {
+    if (/^index-.*\.(js|css)$/.test(f) || /\.woff2$/.test(f)) {
       await rm(path.join(rootAssets, f));
     }
   }
