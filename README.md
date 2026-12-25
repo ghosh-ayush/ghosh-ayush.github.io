@@ -111,8 +111,26 @@ Everything lives in `portfolio-data.json`:
 | `perspectives` | The three short stances under Projects |
 | `faq` | Quick answers; also emitted as FAQPage structured data and into `llms.txt` |
 
-Changing `personal.name`, `title` or `headline` also changes the OG card — run
-`node scripts/make-og-card.mjs` afterwards to regenerate it.
+Changing `personal.name`, `heroTitle`, `headline` or `headlineMark` also changes
+the OG card. Run `node scripts/make-og-card.mjs` afterwards to regenerate it.
+
+### Changing the colours
+
+Every colour on the page is a token in the two blocks at the top of
+`src/styles.css` (`:root` for light, `:root[data-theme='dark']` for dark). Nothing
+else in the stylesheet names a colour, so a new palette is a change to those two
+blocks. Three small files repeat a few of the values and need the same edit:
+
+- `app/index.html`: the two `theme-color` tags (the page background in each theme)
+- `public/404.html`: background, text and button colour
+- `public/favicon.svg`: tile and letters
+
+Then run `node scripts/make-og-card.mjs`. It reads the tokens from the
+stylesheet and redraws the link-preview image and the iOS icon to match.
+
+The chart on the Experience section tells three things apart by colour alone
+(`--seg-eng`, `--accent`, `--mark`), so keep those three clearly different, and
+keep text at 4.5:1 or better against its background in both themes.
 
 ### Adding an image
 
