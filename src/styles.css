@@ -1,7 +1,8 @@
 /* Design plan
-   Idea: an annotated report with a strong cover. A midnight hero panel, warm
-   paper sections, deep navy for actions, and one muted gold used sparingly: the
-   key phrase, the main button, a hairline under each number worth remembering.
+   Idea: an annotated report with a strong cover. One hue throughout: a midnight
+   hero panel, cool paper sections, cobalt for actions, and a pale ice blue used
+   sparingly: the key phrase, the main button, a hairline under each number
+   worth remembering.
    Charts and diagrams carry the evidence.
    Colour: every colour is a token in the two blocks below, so a different
    palette is a change to those blocks and nothing else.
@@ -26,30 +27,30 @@
 :root {
   color-scheme: light;
   /* page */
-  --bg: #f5f2ec;
-  --surface: #fffdf8;
-  --ink: #0f1728;
-  --muted: #565d6e;
-  --line: #ddd6c8;
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --ink: #0c1530;
+  --muted: #4c5773;
+  --line: #d5dbe8;
   /* actions and data */
-  --accent: #1b2f6b;
-  --accent-soft: #e7eaf3;
+  --accent: #2545c8;
+  --accent-soft: #e4e9fa;
   --accent-ink: #ffffff;
   /* the second accent, kept to thin rules and small fills */
-  --mark: #b8935a;
-  --on-mark: #17120a;
+  --mark: #8ea6f5;
+  --on-mark: #0c1530;
   /* the dark panels: hero, current-role banner, contact */
-  --hero-bg: #0b1224;
-  --hero-ink: #f7f3ea;
-  --hero-soft: #c5cada;
-  --hero-muted: #a9b0c4;
-  --hero-mark: #d9bd87;
-  --hero-glow: rgba(58, 84, 180, 0.5);
+  --hero-bg: #0a1128;
+  --hero-ink: #ffffff;
+  --hero-soft: #c6cfe8;
+  --hero-muted: #aab6d8;
+  --hero-mark: #a9bcff;
+  --hero-glow: rgba(54, 92, 255, 0.55);
   /* the light chips that sit on the hero */
-  --chip-bg: #fffdf8;
-  --chip-ink: #0f1728;
-  --seg-eng: #6a7288;
-  --shade: 15, 23, 40;
+  --chip-bg: #ffffff;
+  --chip-ink: #0c1530;
+  --seg-eng: #646d86;
+  --shade: 12, 21, 48;
   --shadow: 0 1px 2px rgba(var(--shade), 0.05), 0 12px 28px -18px rgba(var(--shade), 0.35);
   --radius: 18px;
   --display: 'Bricolage Grotesque', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
@@ -59,18 +60,18 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #090d18;
-  --surface: #101627;
-  --ink: #f1ede4;
-  --muted: #a4abbd;
-  --line: #252c41;
-  --accent: #d9bd87;
-  --accent-soft: #1d2338;
-  --accent-ink: #14100a;
-  --mark: #7c8bc2;
-  --on-mark: #0a0e1c;
-  --hero-bg: #0e1630;
-  --seg-eng: #5a6072;
+  --bg: #070b18;
+  --surface: #0f152a;
+  --ink: #eef1f8;
+  --muted: #a3adc8;
+  --line: #232c4a;
+  --accent: #a9bcff;
+  --accent-soft: #1a2346;
+  --accent-ink: #070b18;
+  --mark: #3d57c9;
+  --on-mark: #ffffff;
+  --hero-bg: #0d1532;
+  --seg-eng: #5f6780;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -18px rgba(0, 0, 0, 0.8);
 }
 
