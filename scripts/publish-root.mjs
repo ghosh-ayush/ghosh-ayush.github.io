@@ -39,8 +39,8 @@ if (await exists(rootAssets)) {
   }
 }
 
-// Generated pages: clear the old ones so a removed note does not stay online.
-for (const dir of ['notes', 'work', 'background']) await rm(path.join(ROOT, dir), { recursive: true, force: true });
+// Generated pages: clear the old ones so a removed note or document does not stay online.
+for (const dir of ['notes', 'work', 'background', 'documents']) await rm(path.join(ROOT, dir), { recursive: true, force: true });
 
 // 2. Recursively copy dist/ over the root.
 let copied = 0;

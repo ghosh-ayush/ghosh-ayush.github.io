@@ -55,7 +55,9 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -A index.html notes work background assets documents favicon.svg 404.html robots.txt sitemap.xml llms.txt .nojekyll
+          git add -A index.html notes work background assets favicon.svg 404.html robots.txt sitemap.xml llms.txt .nojekyll
+          # The résumé folder only exists while a résumé is published.
+          if [ -d documents ]; then git add documents; fi
 
           if git diff --cached --quiet; then
             echo "Build output unchanged; nothing to commit."

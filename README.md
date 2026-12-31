@@ -51,7 +51,6 @@ scripts/
   optimize-images.mjs       Resizes / re-encodes images
 public/                     Copied verbatim to the site root
   assets/images/            Logos, headshot, project shots, og-card.png
-  documents/resume.pdf      Served by the hero download button
   robots.txt, 404.html, favicon.svg   (sitemap.xml and llms.txt are generated)
 .github/workflows/deploy.yml  Builds and publishes to GitHub Pages on push to master
 ```
@@ -153,6 +152,12 @@ stylesheet and redraws the link-preview image and the iOS icon to match.
 The chart on the Experience section tells three things apart by colour alone
 (`--seg-eng`, `--accent`, `--mark`), so keep those three clearly different, and
 keep text at 4.5:1 or better against its background in both themes.
+
+### The résumé is hidden for now
+
+To do: update the résumé, then bring it back. Save the new file as
+`public/documents/resume.pdf` and set `personal.resume` to `/documents/resume.pdf`.
+While `personal.resume` is empty, no résumé link appears anywhere on the site.
 
 ### Adding an image
 

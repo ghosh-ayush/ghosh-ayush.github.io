@@ -142,10 +142,12 @@ function Hero() {
                 <Icon name="mail" size={18} />
                 Email me
               </a>
-              <a className="btn btn-ghost" href={personal.resume} data-track="resume_download">
-                <Icon name="download" size={18} />
-                Résumé (PDF)
-              </a>
+              {personal.resume && (
+                <a className="btn btn-ghost" href={personal.resume} data-track="resume_download">
+                  <Icon name="download" size={18} />
+                  Résumé (PDF)
+                </a>
+              )}
             </div>
             <ul className="hero-social">
               {social.map((s) => (
@@ -500,6 +502,7 @@ function Role({ job }) {
           </div>
           {job.track && <span className={`pill pill-${job.track}`}>{TRACK_LABEL[job.track]}</span>}
         </div>
+        {job.note && <p className="role-note">{job.note}</p>}
         <p className="role-meta">
           <span>
             <Icon name="calendar" size={16} />
@@ -953,12 +956,14 @@ function Footer() {
               </a>
             </li>
           ))}
-          <li>
-            <a href={personal.resume}>
-              <Icon name="download" />
-              Résumé
-            </a>
-          </li>
+          {personal.resume && (
+            <li>
+              <a href={personal.resume}>
+                <Icon name="download" />
+                Résumé
+              </a>
+            </li>
+          )}
         </ul>
       </div>
     </footer>

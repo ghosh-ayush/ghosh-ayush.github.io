@@ -213,8 +213,7 @@ ${p.name} is an ${p.title} based in ${p.location}. ${p.summary} ${p.now}
 - Website: ${SITE}
 - Email: ${p.email}
 - Book a call: ${p.calendly}
-${data.social.map((s) => `- ${s.name}: ${s.url}`).join('\n')}
-- Resume (PDF): ${new URL(p.resume, SITE).href}
+${data.social.map((s) => `- ${s.name}: ${s.url}`).join('\n')}${p.resume ? `\n- Resume (PDF): ${new URL(p.resume, SITE).href}` : ''}
 
 ## Results
 
@@ -235,7 +234,7 @@ ${notes.map((n) => `### ${n.title} (${n.date})\n\n${new URL(n.url, SITE).href}\n
 ## Experience
 
 ${data.experience
-  .map((e) => `### ${e.position}, ${e.company} (${e.startDate} to ${e.endDate}, ${e.location})\n\n${e.description.map((d) => `- ${strip(d)}`).join('\n')}`)
+  .map((e) => `### ${e.position}, ${e.company} (${e.startDate} to ${e.endDate}, ${e.location})\n\n${e.note ? `${e.note}.\n\n` : ''}${e.description.map((d) => `- ${strip(d)}`).join('\n')}`)
   .join('\n\n')}
 
 ## Projects and publications

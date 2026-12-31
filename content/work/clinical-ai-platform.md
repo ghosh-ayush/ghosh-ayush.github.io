@@ -25,7 +25,7 @@ I lead a team of more than ten people across product, engineering, AI and design
 - **A steady release rhythm.** We set up shared prioritization and a release process, so work ships every two weeks in smaller pieces.
 - **Capacity and monitoring together.** The platform was modernized to carry far more people at once, with monitoring added so the team can see a problem and trace it.
 - **Onboarding as part of the product.** Account setup, training and first use became one designed path, with playbooks the team can repeat for each early clinical partner.
-- **Regulatory readiness alongside delivery.** Product governance and FDA 510(k) readiness work run next to the roadmap, so long-term regulatory goals shape what we build.
+- **Regulatory readiness alongside delivery.** Product governance and FDA readiness work run next to the roadmap, so long-term regulatory goals shape what we build.
 
 ## The result
 

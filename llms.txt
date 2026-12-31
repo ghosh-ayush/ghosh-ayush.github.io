@@ -10,7 +10,6 @@ Ayush Ghosh is an AI Product Manager based in Dallas, TX. I lead product for AI 
 - LinkedIn: https://www.linkedin.com/in/ayush-ghosh/
 - GitHub: https://github.com/ghosh-ayush
 - Google Scholar: https://scholar.google.com/citations?user=6cbn8bkAAAAJ&hl=en
-- Resume (PDF): https://ghosh-ayush.github.io/documents/resume.pdf
 
 ## Results
 
@@ -66,6 +65,8 @@ Four questions I ask before an AI idea gets onto the roadmap, and the simple sum
 - 0→1 and Adoption: Turned clinical research into a shipping product across mobile capture, clinician portal and AI analysis, and launched end-to-end customer onboarding with repeatable playbooks for early clinical partners.
 
 ### AI PM (Data Science), Sculptor Capital Management (June 2025 to Dec 2025, New York, NY)
+
+Contract role through Infotron Solutions.
 
 - AI Strategy & Delivery: Spearheaded the roadmap for a RAG-based executive intelligence tool, reducing analyst prep time by 25% through automated synthesis of complex financial data.
 - Operational Transformation: Modernized data infrastructure using Databricks to accelerate model iteration by 30%, while deploying interactive BI dashboards that shortened executive decision cycles by 20%.

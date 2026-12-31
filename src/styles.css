@@ -402,6 +402,7 @@ html.js .career:not(.in) .career-seg { transform: scaleX(0); }
 .role-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem 1rem; }
 .role-company { margin-top: 0.2rem; font-weight: 600; }
 .role-company a { color: var(--ink); }
+.role-note { margin-top: 0.15rem; font-size: 0.9375rem; color: var(--muted); }
 .role-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-top: 0.6rem; font-size: 0.9375rem; color: var(--muted); }
 .role-meta span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .pill { flex: none; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; }

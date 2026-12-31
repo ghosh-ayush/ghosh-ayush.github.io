@@ -12,7 +12,7 @@
     "calendly": "https://calendly.com/ayushghosh990/30min",
     "now": "Founding Product Lead at SOCAi Labs, leading product, engineering and design for an AI visual diagnostic platform in dermatology.",
     "siteUrl": "https://ghosh-ayush.github.io/",
-    "resume": "/documents/resume.pdf",
+    "resume": "",
     "headlineMark": "products people rely on.",
     "about": "AI product leader with 6+ years of experience across AI products, analytics and engineering. I define roadmaps, prioritize ML features with stakeholders, and coordinate engineering, data and design teams to ship measurable outcomes.",
     "heroTitle": "AI Product Leader"
@@ -423,7 +423,8 @@
       "shortName": "Sculptor Capital",
       "track": "product",
       "mapName": "Sculptor",
-      "summary": "Led the roadmap for a RAG-based research tool and the data platform under it."
+      "summary": "Led the roadmap for a RAG-based research tool and the data platform under it.",
+      "note": "Contract role through Infotron Solutions"
     },
     {
       "id": "humannity",
@@ -1044,9 +1045,10 @@
   "why": {
     "title": "Why I choose work where being wrong is expensive",
     "paragraphs": [
-      "At Humannity MedTec I worked on the software that carries data from medical implants to clinical teams. When a sync like that fails, someone is making a decision with old information. It taught me to ask what happens on the day a product is wrong.",
-      "I still start there. A model that gets it right once is a demo. I want to know whether a clinician or an analyst can rely on it on a busy day, and how quickly they can tell when they shouldn't.",
-      "I began as an engineer and moved into product because those questions are settled early, in what we choose to build, what we measure and when we hold a release. That is the part of the work I like most."
+      "Healthcare is one of the most broken and siloed industries in the world. The information that could help someone often exists already, in a system that the patient or the clinician can't easily reach.",
+      "Making that data useful matters to me, because it can open up access to both information and treatment. I've worked on two parts of it: getting implant data to clinical teams at Humannity MedTec, and now clinical AI at SOCAi Labs.",
+      "It also sets a high bar. When a product like this is wrong, someone may decide about their health, or a patient's, on bad information. So I want to know whether people can rely on it on a busy day, and how quickly they can tell when they shouldn't.",
+      "I began as an engineer and moved into product because those questions are settled early, in what we choose to build, what we measure and when we hold a release."
     ]
   },
   "coreSkills": [
