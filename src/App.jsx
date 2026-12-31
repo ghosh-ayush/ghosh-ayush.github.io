@@ -1,10 +1,11 @@
-// The whole page. Purely presentational: no hooks, no handlers. It is rendered
+// Every page of the site. Purely presentational: no hooks, no handlers. It is rendered
 // to static HTML at build time (scripts/prerender.mjs) and the production site
 // ships no React at all. Interactivity and motion live in src/behaviors.js.
 import React from 'react';
 import data from '../portfolio-data.json';
+import { notes, work, longDate } from './content.js';
 
-const { personal, social, belt, current, highlights, experience, projects, skills, education, testimonials, results, perspectives, faq } = data;
+const { personal, social, belt, current, highlights, experience, projects, skills, education, testimonials, results, perspectives, faq, why, coreSkills } = data;
 
 /* ---------- icons ---------- */
 
@@ -64,28 +65,26 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
 /* ---------- header ---------- */
 
-function Header() {
+function Header({ path }) {
   const links = [
-    ['results', 'Results'],
-    ['about', 'About'],
-    ['experience', 'Experience'],
-    ['projects', 'Projects'],
-    ['recommendations', 'Recommendations'],
-    ['skills', 'Skills'],
-    ['education', 'Education'],
+    ['/work/', 'Work'],
+    ['/notes/', 'Notes'],
+    ['/#about', 'About'],
+    ['/#experience', 'Experience'],
+    ['/background/', 'Background'],
   ];
   return (
     <header className="site-header">
       <div className="wrap header-row">
-        <a className="brand" href="#top">
+        <a className="brand" href={path === '/' ? '#top' : '/'}>
           <span className="brand-mark" aria-hidden="true">
             AG
           </span>
           {personal.name}
         </a>
-        <nav className="nav" aria-label="Sections">
-          {links.map(([id, label]) => (
-            <a key={id} href={`#${id}`}>
+        <nav className="nav" aria-label="Main">
+          {links.map(([href, label]) => (
+            <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>
               {label}
             </a>
           ))}
@@ -143,10 +142,12 @@ function Hero() {
                 <Icon name="mail" size={18} />
                 Email me
               </a>
-              <a className="btn btn-ghost" href={personal.resume} data-track="resume_download">
-                <Icon name="download" size={18} />
-                Résumé (PDF)
-              </a>
+              {personal.resume && (
+                <a className="btn btn-ghost" href={personal.resume} data-track="resume_download">
+                  <Icon name="download" size={18} />
+                  Résumé (PDF)
+                </a>
+              )}
             </div>
             <ul className="hero-social">
               {social.map((s) => (
@@ -301,9 +302,13 @@ function About() {
   return (
     <section className="section section-tint" id="about" aria-labelledby="about-h">
       <div className="wrap">
-        <div className="section-head">
-          <h2 id="about-h">Product judgment, with an engineer's hands</h2>
-          <p>{personal.about}</p>
+        <div className="why">
+          <h2 id="about-h">{why.title}</h2>
+          <div className="why-text">
+            {why.paragraphs.map((t) => (
+              <p key={t.slice(0, 24)}>{t}</p>
+            ))}
+          </div>
         </div>
         <div className="highlights">
           {highlights.map((h) => (
@@ -316,6 +321,88 @@ function About() {
             </article>
           ))}
         </div>
+        <ul className="tags core-skills" aria-label="Main skills">
+          {coreSkills.map((k) => (
+            <li key={k}>{k}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- case studies and notes: cards used on several pages ---------- */
+
+function CaseCards({ level: H = 'h3' }) {
+  return (
+    <div className="cases">
+      {work.map((w) => (
+        <article className="card case" key={w.slug} data-reveal>
+          <p className="case-org">
+            <img src={w.logo} alt="" width="36" height="36" loading="lazy" decoding="async" />
+            {w.org}
+          </p>
+          <H>
+            <a href={w.url}>{w.title}</a>
+          </H>
+          <p className="case-summary">{w.summary}</p>
+          <span className="text-link" aria-hidden="true">
+            Read the case study
+            <Icon name="right" size={16} />
+          </span>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function NoteList({ items, level: H = 'h3' }) {
+  return (
+    <ul className="note-list">
+      {items.map((n) => (
+        <li key={n.slug}>
+          <p className="note-meta">
+            <time dateTime={n.date}>{longDate(n.date)}</time>, {n.minutes} min read
+          </p>
+          <div>
+            <H>
+              <a href={n.url}>{n.title}</a>
+            </H>
+            <p>{n.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SelectedWork() {
+  return (
+    <section className="section" id="work" aria-labelledby="work-h">
+      <div className="wrap">
+        <div className="section-head">
+          <h2 id="work-h">Selected work</h2>
+          <p>
+            Three products, what I changed and what came of it. <a href="/work/">See all work and projects</a>
+          </p>
+        </div>
+        <CaseCards />
+      </div>
+    </section>
+  );
+}
+
+function LatestNotes() {
+  return (
+    <section className="section section-tint" id="notes" aria-labelledby="notes-h">
+      <div className="wrap">
+        <div className="section-head">
+          <h2 id="notes-h">Latest notes</h2>
+          <p>
+            What I'm working out about AI products. <a href="/notes/">See all notes</a>
+          </p>
+        </div>
+        <NoteList items={notes.slice(0, 3)} />
       </div>
     </section>
   );
@@ -415,6 +502,7 @@ function Role({ job }) {
           </div>
           {job.track && <span className={`pill pill-${job.track}`}>{TRACK_LABEL[job.track]}</span>}
         </div>
+        {job.note && <p className="role-note">{job.note}</p>}
         <p className="role-meta">
           <span>
             <Icon name="calendar" size={16} />
@@ -442,6 +530,40 @@ function Role({ job }) {
   );
 }
 
+function ExperienceSummary() {
+  return (
+    <section className="section" id="experience" aria-labelledby="experience-h">
+      <div className="wrap">
+        <div className="section-head">
+          <h2 id="experience-h">Experience</h2>
+          <p>
+            Engineer first, then product. <a href="/background/">See my full background</a>
+          </p>
+        </div>
+        <CareerMap />
+        <ul className="roles">
+          {experience
+            .filter((e) => e.featured)
+            .map((e) => (
+              <li key={e.id}>
+                <img className="logo" src={e.logo} alt="" width="48" height="48" loading="lazy" decoding="async" />
+                <div>
+                  <h3>
+                    {e.position}, {e.company.split(' \u2014 ')[0]}
+                  </h3>
+                  <p>{e.summary}</p>
+                </div>
+                <p className="note-meta">
+                  {e.startDate} to {e.endDate}
+                </p>
+              </li>
+            ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function Experience() {
   const main = experience.filter((e) => e.featured);
   const rest = experience.filter((e) => !e.featured);
@@ -452,7 +574,6 @@ function Experience() {
           <h2 id="experience-h">Experience</h2>
           <p>Engineer first, then product. Every role since 2021 has been AI or analytics in a regulated industry.</p>
         </div>
-        <CareerMap />
         <div className="timeline">
           {main.map((job) => (
             <Role key={job.id} job={job} />
@@ -525,7 +646,7 @@ const ART = { phones: PhonesArt, pipeline: PipelineArt };
 
 function Projects() {
   return (
-    <section className="section section-tint" id="projects" aria-labelledby="projects-h">
+    <section className="section" id="projects" aria-labelledby="projects-h">
       <div className="wrap">
         <div className="section-head">
           <h2 id="projects-h">Projects and publications</h2>
@@ -562,18 +683,6 @@ function Projects() {
             );
           })}
         </div>
-        <h3 className="sub-h">What I think about</h3>
-        <div className="perspectives">
-          {perspectives.map((p) => (
-            <article className="card perspective" key={p.title} data-reveal>
-              <span className="icon-tile">
-                <Icon name={p.icon} size={24} />
-              </span>
-              <h4>{p.title}</h4>
-              <p>{p.body}</p>
-            </article>
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -588,6 +697,52 @@ const initials = (name) =>
     .map((w) => w[0])
     .filter((_, i, a) => i === 0 || i === a.length - 1)
     .join('');
+
+function Quote({ t, i }) {
+  return (
+    <figure className="card quote">
+      <span className="quote-mark" aria-hidden="true">
+        “
+      </span>
+      <blockquote>
+        <p>{t.quote}</p>
+      </blockquote>
+      <figcaption>
+        <span className={`avatar avatar-${i % 3}`} aria-hidden="true">
+          {initials(t.name)}
+        </span>
+        <span>
+          <strong>{t.name}</strong>
+          <span>
+            {t.title}, {t.company}
+          </span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function FeaturedRecommendations() {
+  return (
+    <section className="section" id="recommendations" aria-labelledby="rec-h">
+      <div className="wrap">
+        <div className="section-head">
+          <h2 id="rec-h">What colleagues say</h2>
+          <p>
+            Three of {testimonials.length} recommendations. <a href="/background/#recommendations">Read them all</a>
+          </p>
+        </div>
+        <div className="quotes">
+          {testimonials
+            .filter((t) => t.featured)
+            .map((t) => (
+              <Quote key={t.id} t={t} i={t.id} />
+            ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function Recommendations() {
   return (
@@ -607,25 +762,7 @@ function Recommendations() {
       <div className="carousel" data-carousel>
         <div className="carousel-track" tabIndex="0" role="region" aria-label="Recommendations, scroll sideways for more">
           {testimonials.map((t, i) => (
-            <figure className="card quote" key={t.id}>
-              <span className="quote-mark" aria-hidden="true">
-                “
-              </span>
-              <blockquote>
-                <p>{t.quote}</p>
-              </blockquote>
-              <figcaption>
-                <span className={`avatar avatar-${i % 3}`} aria-hidden="true">
-                  {initials(t.name)}
-                </span>
-                <span>
-                  <strong>{t.name}</strong>
-                  <span>
-                    {t.title}, {t.company}
-                  </span>
-                </span>
-              </figcaption>
-            </figure>
+            <Quote key={t.id} t={t} i={i} />
           ))}
         </div>
         <div className="wrap carousel-nav">
@@ -819,35 +956,205 @@ function Footer() {
               </a>
             </li>
           ))}
-          <li>
-            <a href={personal.resume}>
-              <Icon name="download" />
-              Résumé
-            </a>
-          </li>
+          {personal.resume && (
+            <li>
+              <a href={personal.resume}>
+                <Icon name="download" />
+                Résumé
+              </a>
+            </li>
+          )}
         </ul>
       </div>
     </footer>
   );
 }
 
-export default function PortfolioApp() {
+/* ---------- pages ---------- */
+
+function PageHead({ title, intro, back, children }) {
+  return (
+    <div className="page-head">
+      <div className="hero-panel">
+        <div className="hero-glow" aria-hidden="true"></div>
+        <div className="wrap">
+          {back && (
+            <a className="back" href={back[0]}>
+              <Icon name="left" size={16} />
+              {back[1]}
+            </a>
+          )}
+          <h1>{title}</h1>
+          {intro && <p className="hero-summary">{intro}</p>}
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Home() {
+  return (
+    <>
+      <Hero />
+      <Results />
+      <About />
+      <SelectedWork />
+      <LatestNotes />
+      <ExperienceSummary />
+      <FeaturedRecommendations />
+    </>
+  );
+}
+
+function WorkIndex() {
+  return (
+    <>
+      <PageHead title="Work" intro="Products I led or built, followed by projects and a publication." />
+      <section className="section" id="case-studies" aria-label="Case studies">
+        <div className="wrap">
+          <CaseCards level="h2" />
+        </div>
+      </section>
+      <Projects />
+    </>
+  );
+}
+
+function CaseStudy({ item }) {
+  const others = work.filter((w) => w !== item);
+  return (
+    <>
+      <PageHead title={item.title} back={['/work/', 'All work']}>
+        <p className="page-meta">
+          {item.role}, {item.org}. {item.period}.
+        </p>
+        <dl className="case-stats">
+          {item.stats.map(([n, label]) => (
+            <div key={label}>
+              <dt>{n}</dt>
+              <dd>{label}</dd>
+            </div>
+          ))}
+        </dl>
+      </PageHead>
+      <article className="section wrap prose-wrap">
+        <div className="prose" dangerouslySetInnerHTML={html(item.html)} />
+        <ul className="tags" aria-label="Focus areas">
+          {item.tags.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+        <nav className="more-links" aria-label="More work">
+          <h2>More work</h2>
+          <ul>
+            {others.map((o) => (
+              <li key={o.slug}>
+                <a href={o.url}>{o.title}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </article>
+    </>
+  );
+}
+
+function NotesIndex() {
+  return (
+    <>
+      <PageHead title="Notes" intro="What I'm working out about building AI products in places where mistakes are expensive." />
+      <section className="section" id="all-notes" aria-label="All notes">
+        <div className="wrap">
+          <NoteList items={notes} level="h2" />
+          <h2 className="sub-h">Also on my mind</h2>
+          <div className="perspectives">
+            {perspectives.map((p) => (
+              <article className="card perspective" key={p.title} data-reveal>
+                <span className="icon-tile">
+                  <Icon name={p.icon} size={24} />
+                </span>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Note({ item }) {
+  return (
+    <>
+      <PageHead title={item.title} intro={item.summary} back={['/notes/', 'All notes']}>
+        <p className="page-meta">
+          {personal.name}, <time dateTime={item.date}>{longDate(item.date)}</time>. {item.minutes} min read.
+        </p>
+      </PageHead>
+      <article className="section wrap prose-wrap">
+        <div className="prose" dangerouslySetInnerHTML={html(item.html)} />
+        <p className="reply">
+          Tell me what you think on{' '}
+          <a href={social[0].url} {...ext} data-track="note_reply_linkedin">
+            LinkedIn
+          </a>{' '}
+          or by <a href={`mailto:${personal.email}`}>email</a>.
+        </p>
+      </article>
+    </>
+  );
+}
+
+function Background() {
+  return (
+    <>
+      <PageHead title="Background" intro={personal.about} />
+      <Experience />
+      <Skills />
+      <Education />
+      <Recommendations />
+      <Faq />
+    </>
+  );
+}
+
+// Every URL on the site. scripts/prerender.mjs writes one HTML file for each.
+export const pages = [
+  { path: '/', view: <Home /> },
+  {
+    path: '/work/',
+    title: 'Work',
+    description: 'Case studies and projects by Ayush Ghosh: clinical AI, investment research and implant telemetry.',
+    view: <WorkIndex />,
+  },
+  ...work.map((w) => ({ path: w.url, title: w.title, description: w.summary, item: w, view: <CaseStudy item={w} /> })),
+  {
+    path: '/notes/',
+    title: 'Notes',
+    description: 'Notes by Ayush Ghosh on building AI products in healthcare, medical devices and finance.',
+    view: <NotesIndex />,
+  },
+  ...notes.map((n) => ({ path: n.url, title: n.title, description: n.summary, item: n, view: <Note item={n} /> })),
+  {
+    path: '/background/',
+    title: 'Background',
+    description: 'Full experience, skills, education, certifications and recommendations for Ayush Ghosh, AI Product Manager.',
+    view: <Background />,
+  },
+];
+
+export default function PortfolioApp({ path = '/' }) {
+  const page = pages.find((p) => p.path === path) || pages[0];
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header />
+      <Header path={page.path} />
       <main id="main">
-        <Hero />
-        <Results />
-        <About />
-        <Experience />
-        <Projects />
-        <Recommendations />
-        <Skills />
-        <Education />
-        <Faq />
+        {page.view}
         <Contact />
       </main>
       <Footer />

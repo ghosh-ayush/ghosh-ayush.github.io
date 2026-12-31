@@ -15,7 +15,7 @@ const DIST = path.join(ROOT, 'dist');
 // Never let a copy clobber source. Guard rail: if the build ever emits one of
 // these at the top level, stop rather than overwrite.
 const PROTECTED = new Set([
-  'app', 'src', 'public', 'scripts', 'node_modules', '.git', '.github',
+  'app', 'src', 'content', 'public', 'scripts', 'node_modules', '.git', '.github',
   'package.json', 'package-lock.json', 'vite.config.js', 'portfolio-data.json',
   'README.md', '.gitignore', 'dist',
 ]);
@@ -38,6 +38,9 @@ if (await exists(rootAssets)) {
     }
   }
 }
+
+// Generated pages: clear the old ones so a removed note or document does not stay online.
+for (const dir of ['notes', 'work', 'background', 'documents']) await rm(path.join(ROOT, dir), { recursive: true, force: true });
 
 // 2. Recursively copy dist/ over the root.
 let copied = 0;

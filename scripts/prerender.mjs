@@ -1,5 +1,5 @@
-// Renders the React tree to static HTML at build time and injects it into
-// dist/index.html. Also generates, from portfolio-data.json:
+// Renders every page of the site to static HTML at build time, using
+// dist/index.html as the shared template. Also generates, from portfolio-data.json:
 //   - JSON-LD structured data (Person, ProfilePage, WebSite, FAQPage)
 //   - font preload tags for the hashed font files
 //   - /llms.txt, a plain-Markdown profile for AI assistants and answer engines
@@ -8,7 +8,7 @@
 import { build } from 'vite';
 import subsetFont from 'subset-font';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile, readdir, rm } from 'node:fs/promises';
+import { readFile, writeFile, readdir, rm, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -28,8 +28,9 @@ await build({
   logLevel: 'warn',
   build: { ssr: path.join(ROOT, 'src', 'entry-server.jsx'), outDir: SSR_OUT, emptyOutDir: true, minify: false },
 });
-const { render } = await import(pathToFileURL(path.join(SSR_OUT, 'entry-server.js')).href);
-const appHtml = render();
+const { renderAll, notes, work } = await import(pathToFileURL(path.join(SSR_OUT, 'entry-server.js')).href);
+const pages = renderAll();
+const appHtml = pages.map((pg) => pg.html).join('\n');
 
 // ---- structured data -------------------------------------------------------
 const current = data.experience[0];
@@ -73,28 +74,50 @@ const person = {
   ],
   sameAs: data.social.map((s) => s.url),
 };
-const graph = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    { '@type': 'WebSite', '@id': `${SITE}#website`, url: SITE, name: p.name, inLanguage: 'en-US', publisher: { '@id': person['@id'] } },
-    {
-      '@type': 'ProfilePage',
-      '@id': `${SITE}#profile`,
-      url: SITE,
-      name: `${p.name} | ${p.title}`,
-      isPartOf: { '@id': `${SITE}#website` },
-      dateModified: today,
-      mainEntity: { '@id': person['@id'] },
-    },
-    person,
-    {
-      '@type': 'FAQPage',
-      '@id': `${SITE}#faq`,
-      mainEntity: data.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-    },
-  ],
+const website = { '@type': 'WebSite', '@id': `${SITE}#website`, url: SITE, name: p.name, inLanguage: 'en-US', publisher: { '@id': person['@id'] } };
+const faqPage = {
+  '@type': 'FAQPage',
+  '@id': `${SITE}background/#faq`,
+  mainEntity: data.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
-const ld = `<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>`;
+const urlOf = (pg) => new URL(pg.path, SITE).href;
+function graphFor(pg) {
+  if (pg.path === '/') {
+    return [
+      website,
+      {
+        '@type': 'ProfilePage',
+        '@id': `${SITE}#profile`,
+        url: SITE,
+        name: `${p.name} | ${p.title}`,
+        isPartOf: { '@id': website['@id'] },
+        dateModified: today,
+        mainEntity: { '@id': person['@id'] },
+      },
+      person,
+    ];
+  }
+  // Inner pages carry a short author reference; the full profile is on the home page.
+  const author = { '@type': 'Person', '@id': person['@id'], name: p.name, url: SITE };
+  if (pg.item) {
+    return [
+      {
+        '@type': pg.item.date ? 'BlogPosting' : 'Article',
+        headline: pg.title,
+        description: pg.description,
+        url: urlOf(pg),
+        mainEntityOfPage: urlOf(pg),
+        ...(pg.item.date && { datePublished: pg.item.date }),
+        image: new URL('/assets/images/og-card.png', SITE).href,
+        author,
+      },
+    ];
+  }
+  const page = { '@type': 'WebPage', url: urlOf(pg), name: pg.title, description: pg.description, about: author };
+  return pg.path === '/background/' ? [page, faqPage] : [page];
+}
+const ldFor = (pg) =>
+  `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graphFor(pg) }).replace(/</g, '\\u003c')}</script>`;
 
 // ---- fonts: keep only the characters the page uses ---------------------------
 // The two variable fonts are the largest thing a first visit downloads. Subset
@@ -133,11 +156,8 @@ let html = await readFile(DIST_HTML, 'utf8');
 for (const marker of ['<div id="root"></div>', '<!--head-inject-->']) {
   if (!html.includes(marker)) throw new Error(`[prerender] marker not found in dist/index.html: ${marker}`);
 }
-html = html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
-html = html.replace('<!--head-inject-->', `${preloads}\n    ${ld}`);
 // ---- inline the stylesheet and script ----------------------------------------
-// Both are small, and this is a one-page site, so a separate cached file buys
-// nothing. Inlining removes the render-blocking CSS request: the first response
+// Both are small, so a separate cached file buys little. Inlining removes the render-blocking CSS request: the first response
 // is enough to paint the page.
 const cssTag = html.match(/<link rel="stylesheet"[^>]*href="\/assets\/([^"]+\.css)"[^>]*>/);
 if (cssTag) {
@@ -153,7 +173,35 @@ if (jsTag) {
 }
 // The inlined stylesheet still names the original font files.
 for (const [from, to] of fontRenames) html = html.split(from).join(to);
-await writeFile(DIST_HTML, html);
+
+// ---- write one file per page -------------------------------------------------
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const setTag = (h, re, value) => {
+  if (!re.test(h)) throw new Error(`[prerender] head tag not found: ${re}`);
+  return h.replace(re, (_, a, b) => a + esc(value) + b);
+};
+for (const pg of pages) {
+  let out = html
+    .replace('<div id="root"></div>', () => `<div id="root">${pg.html}</div>`)
+    .replace('<!--head-inject-->', () => `${preloads}\n    ${ldFor(pg)}`);
+  if (pg.path !== '/') {
+    const title = `${pg.title} | ${p.name}`;
+    out = setTag(out, /(<title>)[^<]*(<\/title>)/, title);
+    out = setTag(out, /(<meta name="description" content=")[^"]*(")/, pg.description);
+    out = setTag(out, /(<link rel="canonical" href=")[^"]*(")/, urlOf(pg));
+    out = setTag(out, /(<meta property="og:type" content=")[^"]*(")/, pg.item ? 'article' : 'website');
+    out = setTag(out, /(<meta property="og:url" content=")[^"]*(")/, urlOf(pg));
+    for (const k of ['property="og', 'name="twitter']) {
+      out = setTag(out, new RegExp(`(<meta ${k}:title" content=")[^"]*(")`), title);
+      out = setTag(out, new RegExp(`(<meta ${k}:description" content=")[^"]*(")`), pg.description);
+    }
+    // Only the home page shows the portrait or describes a profile.
+    out = out.replace(/\s*<meta property="profile:[^>]*>/g, '').replace(/\s*<link rel="preload" as="image"[^>]*>/, '');
+  }
+  const dir = path.join(DIST, pg.path);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, 'index.html'), out);
+}
 
 // ---- llms.txt --------------------------------------------------------------
 const llms = `# ${p.name}
@@ -165,8 +213,7 @@ ${p.name} is an ${p.title} based in ${p.location}. ${p.summary} ${p.now}
 - Website: ${SITE}
 - Email: ${p.email}
 - Book a call: ${p.calendly}
-${data.social.map((s) => `- ${s.name}: ${s.url}`).join('\n')}
-- Resume (PDF): ${new URL(p.resume, SITE).href}
+${data.social.map((s) => `- ${s.name}: ${s.url}`).join('\n')}${p.resume ? `\n- Resume (PDF): ${new URL(p.resume, SITE).href}` : ''}
 
 ## Results
 
@@ -176,10 +223,18 @@ ${data.current.stats.map((r) => `- ${r.value} ${r.label}: ${r.what}`).join('\n')
 Earlier roles:
 ${data.results.map((r) => `- ${r.value} ${r.label}: ${r.what} (${r.where})`).join('\n')}
 
+## Case studies
+
+${work.map((w) => `### ${w.title}\n\n${new URL(w.url, SITE).href}\n\n${w.summary}`).join('\n\n')}
+
+## Notes
+
+${notes.map((n) => `### ${n.title} (${n.date})\n\n${new URL(n.url, SITE).href}\n\n${n.summary}`).join('\n\n')}
+
 ## Experience
 
 ${data.experience
-  .map((e) => `### ${e.position}, ${e.company} (${e.startDate} to ${e.endDate}, ${e.location})\n\n${e.description.map((d) => `- ${strip(d)}`).join('\n')}`)
+  .map((e) => `### ${e.position}, ${e.company} (${e.startDate} to ${e.endDate}, ${e.location})\n\n${e.note ? `${e.note}.\n\n` : ''}${e.description.map((d) => `- ${strip(d)}`).join('\n')}`)
   .join('\n\n')}
 
 ## Projects and publications
@@ -212,15 +267,12 @@ await writeFile(
   path.join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${SITE}</loc>
-    <lastmod>${today}</lastmod>
-  </url>
+${pages.map((pg) => `  <url>\n    <loc>${urlOf(pg)}</loc>\n    <lastmod>${pg.item?.date || today}</lastmod>\n  </url>`).join('\n')}
 </urlset>
 `
 );
 
 await rm(SSR_OUT, { recursive: true, force: true });
-console.log(`[prerender] injected ${(Buffer.byteLength(appHtml) / 1024).toFixed(1)} kB of static markup, JSON-LD and ${fonts.length} font preloads`);
+console.log(`[prerender] wrote ${pages.length} pages, ${(Buffer.byteLength(appHtml) / 1024).toFixed(1)} kB of static markup, JSON-LD and ${fonts.length} font preloads`);
 console.log(`[prerender] subset ${fonts.length} fonts to ${glyphs.length} characters: ${(fontBytesBefore / 1024).toFixed(1)} kB -> ${(fontBytesAfter / 1024).toFixed(1)} kB`);
 console.log('[prerender] wrote llms.txt and sitemap.xml');
