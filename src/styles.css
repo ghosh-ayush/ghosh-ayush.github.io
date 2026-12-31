@@ -149,6 +149,7 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
 .nav { display: flex; gap: 1.3rem; margin-left: auto; font-size: 0.9375rem; font-weight: 500; }
 .nav a { color: var(--muted); text-decoration: none; padding-block: 0.4rem; white-space: nowrap; }
 .nav a:hover { color: var(--ink); text-decoration: underline; }
+.nav a[aria-current] { color: var(--ink); font-weight: 650; }
 .header-actions { display: flex; align-items: center; gap: 0.6rem; }
 .theme-toggle {
   display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
@@ -156,7 +157,7 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
   background: transparent; color: var(--ink); cursor: pointer;
 }
 .theme-toggle:hover { border-color: var(--ink); }
-@media (max-width: 1240px) {
+@media (max-width: 880px) {
   .header-actions { margin-left: auto; }
   .nav {
     order: 3; width: calc(100% + 2 * var(--pad)); margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad);
@@ -172,6 +173,8 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
   .header-row { row-gap: 0; min-height: 0; padding-block: 0.35rem; }
   html { scroll-padding-top: 7rem; }
 }
+/* Keep the name and the buttons on one row on a phone. */
+@media (max-width: 480px) { .header-row { column-gap: 0.5rem; } }
 /* A phone held sideways has very little height: a pinned two-row header would
    cover a quarter of it, so let it scroll away with the page. */
 @media (max-height: 520px) {
@@ -510,6 +513,72 @@ a.cert:hover > .icon { color: var(--accent); }
 .faq > div { padding: 1.1rem 1.25rem; }
 .faq dt { font: 650 1.1rem/1.3 var(--display); }
 .faq dd { margin-top: 0.4rem; color: var(--muted); max-width: 46em; }
+
+/* Inner pages: a shorter version of the hero panel */
+.page-head { padding: clamp(0.6rem, 1.6vw, 1.25rem) clamp(0.6rem, 1.6vw, 1.25rem) 0; }
+.page-head .hero-panel { padding-block: clamp(2rem, 5vw, 4rem); }
+.page-head h1 { margin: 0; max-width: 18em; font-size: clamp(2.1rem, 1.2rem + 3.4vw, 3.6rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+.page-head .hero-summary { margin-top: 1.1rem; }
+.page-meta { margin-top: 1.25rem; color: var(--hero-muted); }
+.back { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; margin-bottom: 0.75rem; color: var(--hero-muted); font-weight: 600; text-decoration: none; }
+.back:hover { color: var(--hero-ink); text-decoration: underline; }
+.case-stats { display: grid; gap: 1.25rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin-top: clamp(1.75rem, 4vw, 2.75rem); }
+.case-stats > div { padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.22); }
+.case-stats dt { font: 700 clamp(2rem, 1.5rem + 1.6vw, 2.8rem)/1.1 var(--display); letter-spacing: -0.03em; color: var(--hero-mark); }
+.case-stats dd { margin-top: 0.3rem; color: var(--hero-soft); }
+
+/* Why, on the home page */
+.why { display: grid; gap: 1.5rem clamp(2rem, 6vw, 5rem); margin-bottom: clamp(2rem, 4vw, 3.25rem); }
+@media (min-width: 860px) { .why { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
+.why-text { display: grid; gap: 1.1rem; max-width: 40em; font-size: 1.125rem; }
+.core-skills { margin-top: 1.75rem; }
+
+/* Case study cards: the whole card is the link */
+.cases { display: grid; gap: clamp(0.9rem, 2vw, 1.4rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.case { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; padding: clamp(1.25rem, 2.4vw, 1.75rem); transition: border-color 0.15s; }
+.case:hover { border-color: var(--accent); }
+.case h2, .case h3 { font-size: 1.4rem; letter-spacing: -0.015em; }
+.case h2 a, .case h3 a { color: var(--ink); text-decoration: none; }
+.case h2 a::after, .case h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.case a:focus-visible { outline: none; }
+.case:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.case-org { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9375rem; font-weight: 600; }
+.case-org img { width: 2.25rem; height: 2.25rem; object-fit: contain; background: #fff; border-radius: 8px; padding: 3px; }
+.case-summary { flex: 1; color: var(--muted); }
+.case .text-link { color: var(--accent); }
+
+/* Notes and short role rows */
+.note-list li, .roles li { padding-block: 1.5rem; border-top: 1px solid var(--line); }
+.note-list li { display: grid; gap: 0.4rem 2.5rem; }
+@media (min-width: 760px) { .note-list li { grid-template-columns: 13rem minmax(0, 1fr); } }
+.note-list h2, .note-list h3 { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem); }
+.note-list h2 a, .note-list h3 a { color: var(--ink); text-decoration: none; }
+.note-list a:hover { text-decoration: underline; }
+.note-list h2 + p, .note-list h3 + p { margin-top: 0.4rem; max-width: 42em; color: var(--muted); }
+.note-meta { color: var(--muted); font-size: 0.9375rem; padding-top: 0.25rem; }
+.roles li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.25rem 1.1rem; align-items: start; }
+.roles li p { color: var(--muted); }
+.roles .note-meta { grid-column: 2; }
+@media (min-width: 760px) { .roles li { grid-template-columns: 3rem minmax(0, 1fr) auto; } .roles .note-meta { grid-column: 3; } }
+.quotes { display: grid; gap: clamp(0.9rem, 2vw, 1.4rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+
+/* Long-form text */
+.prose-wrap > * { max-width: 44rem; margin-inline: auto; }
+.prose { font-size: 1.125rem; line-height: 1.7; }
+.prose > * + * { margin-top: 1.15rem; }
+.prose h2 { margin-top: 2.6rem; font-size: 1.6rem; }
+.prose > h2:first-child { margin-top: 0; }
+.prose ul { display: grid; gap: 0.8rem; padding-left: 1.2rem; list-style: disc; }
+.prose li::marker { color: var(--accent); }
+.table-scroll { overflow-x: auto; }
+.prose table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: 1rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.prose th, .prose td { padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--line); text-align: right; }
+.prose th:first-child, .prose td:first-child { padding-left: 0; text-align: left; }
+.prose td:last-child { font-weight: 700; }
+.prose-wrap > .tags { margin-top: 2.25rem; }
+.more-links, .reply { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.more-links h2 { font-size: 1.3rem; }
+.more-links li { margin-top: 0.7rem; }
 
 /* Contact + footer */
 .contact { position: relative; overflow: hidden; isolation: isolate; background: var(--hero-bg); color: var(--hero-ink); padding-block: var(--gap); }

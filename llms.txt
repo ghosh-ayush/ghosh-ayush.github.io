@@ -28,6 +28,34 @@ Earlier roles:
 - 30% more physician engagement: KPI frameworks and engagement models for the Ozempic program (ZS Associates)
 - 10M+ records a month: Real-time analytics dashboards for global commercial teams (ZS Associates)
 
+## Case studies
+
+### Taking a clinical AI platform from pilot to 1,000+ concurrent users
+
+https://ghosh-ayush.github.io/work/clinical-ai-platform/
+
+An AI visual diagnostic platform for dermatology, moved from quarterly to bi-weekly releases while it grew out of its pilots.
+
+### An investment research tool that cut analyst prep time by 25%
+
+https://ghosh-ayush.github.io/work/investment-research-assistant/
+
+A retrieval-based AI tool that pulls complex financial data into briefings, on a data foundation rebuilt to support it.
+
+### Keeping implant data in sync at 99% uptime
+
+https://ghosh-ayush.github.io/work/implant-telemetry/
+
+The data link between medical implants and the clinical teams who depend on it, plus the dashboard that made support faster.
+
+## Notes
+
+### Pick generative AI use cases by return, not novelty (2026-12-31)
+
+https://ghosh-ayush.github.io/notes/generative-ai-use-cases-by-return/
+
+Four questions I ask before an AI idea gets onto the roadmap, and the simple sum that ranks what is left.
+
 ## Experience
 
 ### Founding Product Lead, SOCAi Labs (Dec 2025 to Present, Dallas, TX)

@@ -8,7 +8,7 @@ import { start } from './behaviors.js';
 if (import.meta.env.DEV) {
   Promise.all([import('react'), import('react-dom/client'), import('react-dom'), import('./App.jsx')]).then(
     ([{ createElement }, { createRoot }, { flushSync }, { default: PortfolioApp }]) => {
-      flushSync(() => createRoot(document.getElementById('root')).render(createElement(PortfolioApp)));
+      flushSync(() => createRoot(document.getElementById('root')).render(createElement(PortfolioApp, { path: location.pathname })));
       start();
     }
   );

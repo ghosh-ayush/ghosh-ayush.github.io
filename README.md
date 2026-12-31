@@ -1,7 +1,7 @@
 # Ayush Ghosh — Portfolio
 
 Personal portfolio for Ayush Ghosh, AI Product Manager.
-Written as React components, built by Vite into one static HTML file, deployed
+Written as React components, built by Vite into a small set of static HTML pages, deployed
 to GitHub Pages. The published page ships no React: about 26 kB of HTML (gzip)
 with its CSS and JS inline, two subset fonts and the images.
 
@@ -32,9 +32,13 @@ pushing: only the preview reflects minification and the prerendered markup.
 ```
 app/index.html              SOURCE entry: <head> metadata + #root mount point
 index.html                  BUILT output, committed. Do not edit by hand.
-portfolio-data.json         All content. Edit this, not the components.
+portfolio-data.json         Profile content. Edit this, not the components.
+content/notes/*.md          Notes, one Markdown file each -> /notes/<file name>/
+content/work/*.md           Case studies, one file each -> /work/<file name>/
+notes/ work/ background/    BUILT output, committed. Do not edit by hand.
 src/
-  App.jsx                   The whole page as presentational components (no hooks)
+  App.jsx                   Every page as presentational components (no hooks); `pages` lists the URLs
+  content.js                Loads the Markdown in content/
   behaviors.js              All runtime JavaScript: theme, reveals, carousel, analytics
   main.jsx                  Browser entry: styles + behaviors (mounts React in dev only)
   entry-server.jsx          Build-time entry used by the prerenderer
@@ -94,9 +98,26 @@ These are easy to undo by accident, so they are written down:
 - **Content is never hidden without JavaScript.** Scroll reveals only apply
   under `html.js`, which the head script sets when it knows they can run.
 
+## Adding a note or case study
+
+Add a Markdown file to `content/notes/` and push to `master`. The file name becomes
+the address, and the home page, notes page, sitemap and `llms.txt` pick it up.
+
+```
+---
+title: The title
+date: 2027-01-15
+topic: AI strategy
+summary: One sentence for the list and the link preview.
+---
+The text, in Markdown. Use ## for headings.
+```
+
+Case studies in `content/work/` work the same way; copy an existing one for its fields.
+
 ## Editing content
 
-Everything lives in `portfolio-data.json`:
+Everything else lives in `portfolio-data.json`:
 
 | Key | Notes |
 |---|---|
@@ -106,9 +127,10 @@ Everything lives in `portfolio-data.json`:
 | `projects` | Omit `image` to get a gradient title tile; omit `link` to hide the CTA. |
 | `skills` | `nontechnical` / `technical`, each a list of categories with `items` |
 | `education` | `degrees` and `certifications` |
-| `testimonials` | LinkedIn recommendations |
+| `testimonials` | LinkedIn recommendations; `featured: true` also shows one on the home page |
 | `results` | The outcomes table under the hero |
-| `perspectives` | The three short stances under Projects |
+| `perspectives` | Short stances shown on the notes page |
+| `why`, `coreSkills` | The personal section and main skills on the home page |
 | `faq` | Quick answers; also emitted as FAQPage structured data and into `llms.txt` |
 
 Changing `personal.name`, `heroTitle`, `headline` or `headlineMark` also changes
@@ -158,7 +180,7 @@ npm run deploy
 git add -A && git commit -m "rebuild" && git push
 ```
 
-Never hand-edit the root `index.html` — the next build overwrites it. Edit
+Never hand-edit the root `index.html`, `notes/`, `work/` or `background/` — the next build overwrites it. Edit
 `app/index.html` (metadata) or `src/App.jsx` (markup).
 
 ### Preferred setup, if you ever switch

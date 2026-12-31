@@ -403,7 +403,8 @@
         "Subscription SaaS",
         "Regulatory readiness",
         "Cross-functional leadership"
-      ]
+      ],
+      "summary": "Lead product, engineering, AI and design for a clinical AI platform."
     },
     {
       "id": "sculptor",
@@ -421,7 +422,8 @@
       "featured": true,
       "shortName": "Sculptor Capital",
       "track": "product",
-      "mapName": "Sculptor"
+      "mapName": "Sculptor",
+      "summary": "Led the roadmap for a RAG-based research tool and the data platform under it."
     },
     {
       "id": "humannity",
@@ -439,7 +441,8 @@
       "featured": true,
       "shortName": "Humannity MedTec",
       "track": "engineering",
-      "mapName": "Humannity MedTec"
+      "mapName": "Humannity MedTec",
+      "summary": "Built and led the roadmap for implant telemetry and clinical dashboards."
     },
     {
       "id": "scsu-research",
@@ -474,7 +477,8 @@
       "featured": true,
       "shortName": "ZS Associates",
       "track": "engineering",
-      "mapName": "ZS Associates"
+      "mapName": "ZS Associates",
+      "summary": "Built engagement models and real-time dashboards for the Ozempic program."
     },
     {
       "id": "ecell",
@@ -760,72 +764,63 @@
       "quote": "Ayush is a super smart guy with keen intuition. Very strong on both technical and soft skills. Good at his job, good at communicating, good at reasoning and seeing underlying patterns and importance.",
       "name": "Daniel Kohler",
       "title": "Sr. Firmware Engineer",
-      "company": "Alfred Mann Foundation",
-      "featured": true
+      "company": "Alfred Mann Foundation"
     },
     {
       "id": 4,
       "quote": "I had the privilege of studying alongside Ayush during our Master's in Engineering Management, and I can confidently say that his analytical prowess and leadership abilities are truly exceptional. Ayush consistently demonstrated a keen insight into complex problems and a proactive approach to collaborative learning. His ability to balance rigorous academic demands with innovative thinking made him an invaluable teammate.",
       "name": "Faizan Q. Warraich",
       "title": "Field Engineer",
-      "company": "Blattner Energy",
-      "featured": false
+      "company": "Blattner Energy"
     },
     {
       "id": 6,
       "quote": "Ayush has shown immense competitiveness and analytical skills in his tenure of 1.5 years at ZS. He has good work ethics and a learning attitude which will help him take his career to a height.",
       "name": "Rishabh Choubey",
       "title": "Data Science and Analytics Professional",
-      "company": "EVERSANA | Ex-ZS",
-      "featured": false
+      "company": "EVERSANA | Ex-ZS"
     },
     {
       "id": 7,
       "quote": "Having worked with many professionals throughout my journey, Ayush was a unique one to work with. He has critical thinking ability and always ready to take up challenges and explore new avenues. His work ethics are pristine and his ability to tackle any problem is remarkable with a warm smile. Ayush would become appreciated member of any team.",
       "name": "Poulomee Roy",
       "title": "Data Scientist | PhD Candidate",
-      "company": "SUNY Buffalo | Ex-ZS",
-      "featured": false
+      "company": "SUNY Buffalo | Ex-ZS"
     },
     {
       "id": 8,
       "quote": "I've worked with Ayush since he joined ZS, and it has been a pleasure to watch him grow as a team member. He has shown great coordination with other team members and was always flexible to take up the different tasks. Ayush's strength is his command of complex data analytics, allowing him to undertake large projects easily. He has also drawn insightful summaries which helped the team to take important decisions.",
       "name": "Sidhant Chetal",
       "title": "Decision Analytics Consultant",
-      "company": "ZS Associates",
-      "featured": false
+      "company": "ZS Associates"
     },
     {
       "id": 9,
       "quote": "I worked with Ayush on a Final-Year entrepreneurship project, his dedication towards work is unmatched and he thrives under pressure. He is dependable and efficient in carrying out the tasks in hand.",
       "name": "Aseem Verma",
       "title": "Strategy Consultant",
-      "company": "Accenture | ISB Co'25",
-      "featured": false
+      "company": "Accenture | ISB Co'25"
     },
     {
       "id": 10,
       "quote": "Ayush is a very hard-working individual and a great team player. He is a quick learner and knows the correct way to implement his learning. He has a very positive aura which motivates the complete team.",
       "name": "Rajnish Jha",
       "title": "R&D HVDC Engineer",
-      "company": "Hitachi Energy Sweden",
-      "featured": false
+      "company": "Hitachi Energy Sweden"
     },
     {
       "id": 11,
       "quote": "Ayush is a motivated, forward-thinking and intelligent person who has lots of knowledge in his field. It was wonderful to work with him. He leads by example and I find his enthusiasm and dedication both inspiring and motivating.",
       "name": "Maganjot Singh",
       "title": "Product Manager",
-      "company": "Noise",
-      "featured": false
+      "company": "Noise"
     },
     {
       "id": 12,
       "quote": "Ayush is an eager learner with a sharp mind. He has displayed enhanced resourcefulness in all his engagements. I had the opportunity to mentor him for communication skills and he excelled in the programme through his innovative and creative participation. Ayush's organisational skills and interpersonal relationship skills were pleasantly displayed during an event he had managed for his university.",
       "name": "Sudeiti Jindal",
       "title": "Founder & CEO | Soft Skills Mentor",
-      "company": "Published Author",
-      "featured": false
+      "company": "Published Author"
     }
   ],
   "results": [
@@ -931,11 +926,6 @@
     }
   ],
   "perspectives": [
-    {
-      "title": "Pick generative AI use cases by return, not novelty",
-      "body": "A framework for evaluating and prioritizing generative AI initiatives that deliver measurable business value, not just technical novelty.",
-      "icon": "target"
-    },
     {
       "title": "Product leaders have to manage ML teams differently",
       "body": "Aligning ML engineering with product vision means bridging research and production, and setting expectations with stakeholders that match how models actually improve.",
@@ -1050,5 +1040,26 @@
         "what": "Down from days, after adding monitoring"
       }
     ]
-  }
+  },
+  "why": {
+    "title": "Why I choose work where being wrong is expensive",
+    "paragraphs": [
+      "At Humannity MedTec I worked on the software that carries data from medical implants to clinical teams. When a sync like that fails, someone is making a decision with old information. It taught me to ask what happens on the day a product is wrong.",
+      "I still start there. A model that gets it right once is a demo. I want to know whether a clinician or an analyst can rely on it on a busy day, and how quickly they can tell when they shouldn't.",
+      "I began as an engineer and moved into product because those questions are settled early, in what we choose to build, what we measure and when we hold a release. That is the part of the work I like most."
+    ]
+  },
+  "coreSkills": [
+    "Product strategy",
+    "Roadmapping",
+    "AI evaluation",
+    "LLMs and RAG",
+    "Computer vision",
+    "Regulated products (FDA/ISO)",
+    "User research",
+    "Python",
+    "SQL",
+    "AWS",
+    "Databricks"
+  ]
 }

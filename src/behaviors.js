@@ -104,7 +104,7 @@ export function start() {
   document.addEventListener(
     'click',
     (e) => {
-      if (unrendered.length && e.target.closest('a[href^="#"]')) renderAll();
+      if (unrendered.length && e.target.closest('a[href*="#"]')) renderAll();
     },
     true
   );
