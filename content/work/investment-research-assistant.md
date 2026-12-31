@@ -2,8 +2,8 @@
 title: An investment research tool that cut analyst prep time by 25%
 short: Investment research tool
 org: Sculptor Capital Management
-role: AI PM (Data Science), contract through Infotron Solutions
-period: June 2025 to Dec 2025
+role: AI PM (Data Science)
+period: June 2025 to Dec 2025, contract role through Infotron Solutions
 order: 2
 logo: /assets/images/sculptor-logo.webp
 summary: A retrieval-based AI tool that pulls complex financial data into briefings, on a data foundation rebuilt to support it.
